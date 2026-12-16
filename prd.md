@@ -1,0 +1,272 @@
+# PRD: Aplikasi Kasir Nasgor Mualaf
+
+> Dokumen ini adalah sumber kebenaran untuk apa yang dibangun dan sudah sampai mana.
+> **Penanda:** `[x]` = selesai, `[ ]` = belum. Agent wajib mengubah `[ ]` jadi `[x]` setelah tugas selesai dan teruji, lalu menulis satu baris di bagian **Log Pengerjaan** paling bawah.
+
+**Status keseluruhan:** Fase 1 dari 9 selesai (kerangka UI dengan data tiruan) | Terakhir diperbarui: 2026-12-16
+
+---
+
+## 1. Ringkasan
+
+Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin memasukkan pesanan, menerima pembayaran (QRIS atau tunai), pesanan masuk antrian, lalu admin mencentang **Selesai**. Aplikasi juga mencatat uang masuk dan keluar, menampilkan grafik, dan menampilkan top 3 menu terlaris per hari atau per bulan.
+
+**Pengguna:** hanya admin (belum ada akun pembeli, belum ada multi-role).
+**Perangkat:** HP atau tablet admin, lebar acuan 390 px.
+**Bahasa antarmuka:** Indonesia. Mata uang Rupiah, format `Rp 49.000` (locale `id-ID`). Zona waktu `Asia/Jakarta`.
+
+## 2. Ruang lingkup
+
+**Termasuk (v1)**
+- Login admin
+- Order dengan pencarian menu
+- Pembayaran QRIS (konfirmasi manual) dan Tunai (hitung kembalian)
+- Antrian dengan centang Selesai
+- Tambah menu
+- Keuangan: saldo, uang masuk/keluar, line chart, transaksi terbaru, catat uang lewat drawer
+- Terlaris: top 3 per hari dan per bulan
+
+**Belum termasuk (jangan dikerjakan kecuali diminta)**
+- Edit atau hapus menu, foto menu (sengaja dihapus dari desain)
+- Integrasi QRIS otomatis lewat payment gateway
+- Mode offline penuh
+- Cetak struk, multi-cabang, banyak akun staf
+
+## 3. Referensi desain
+
+- Canvas desain (privat, hanya bisa dibuka pemilik): https://claude.ai/artifact/E5XYKZPph4oc9tUtbYSK3o
+- **Export tiap artboard ke PNG dan simpan di folder `/design`** supaya agent bisa melihatnya. Nama file yang disarankan: `01-login.png`, `02-order.png`, `03-bayar.png`, `04-antrian.png`, `05-tambah-menu.png`, `06-keuangan.png`, `07-keuangan-drawer.png`, `08-terlaris.png`. Yang tersedia saat ini: `Login.png`, `Order.png`, `Pembayaran QRIS Tunai.png`, `Antrian (centang selesai).png`, `Tambah menu.png`, `Keuangan.png`, `Catat Keuangan.png`, `Top 3 terlaris per tanggal.png`. Detail tokens ada di `agent.md`.
+- Angka, nama pembeli, dan harga di desain hanya **data contoh**.
+
+## 4. Tech stack (rekomendasi, bisa diganti sebelum Fase 0 selesai)
+
+| Bagian | Pilihan |
+|---|---|
+| Frontend | React + Next.js + TypeScript (App Router) |
+| Styling | Tailwind CSS |
+| Routing | Next.js App Router (menggantikan rencana awal Vite + React Router) |
+| Data & auth | Supabase (PostgreSQL + Auth) |
+| Grafik | Recharts (line chart) |
+| Hosting | Vercel atau Netlify |
+| Bentuk | PWA (bisa dipasang di layar utama HP) |
+
+## 5. Alur utama
+
+1. Admin login.
+2. **Order:** cari/pilih menu, atur jumlah, tekan **Bayar**.
+3. **Bayar:** isi nama pemesan, pilih QRIS atau Tunai, konfirmasi **Sudah dibayar, masuk antrian**.
+4. Pesanan muncul di **Antrian** dengan label Lunas QRIS/Tunai.
+5. Setelah selesai dimasak dan diserahkan, admin mencentang **Selesai**. Pesanan pindah ke bagian Selesai (bisa dibatalkan).
+6. Pembayaran otomatis tercatat sebagai uang masuk (kategori Penjualan) di **Keuangan**.
+7. **Terlaris** menghitung dari pesanan berstatus selesai.
+
+## 6. Kebutuhan per layar
+
+### 6.1 Login
+- [ ] Kolom "No. HP atau username" dan "Password", tombol Masuk, tautan "Lupa password?"
+- [ ] Login lewat Supabase Auth; gagal login menampilkan pesan jelas
+- [ ] Rute selain Login hanya bisa dibuka setelah login; sesi bertahan saat halaman dimuat ulang
+- [ ] Tombol keluar (logout) tersedia (letakkan di tempat yang wajar, desain belum menentukannya)
+
+### 6.2 Order
+- [ ] Search bar "Cari menu", daftar tersaring saat mengetik; kosong menampilkan "Menu tidak ditemukan"
+- [ ] Chip kategori: Semua, Makanan, Minuman (Makanan = nasi, mie, kwetiau, tambahan)
+- [ ] Baris menu: inisial, nama, harga, stepper `-` jumlah `+`
+- [ ] Hanya menu `is_available = true` yang tampil
+- [ ] Bar total di bawah (jumlah item, total, tombol Bayar), muncul bila ada item
+- [ ] Tombol Bayar membawa keranjang ke layar Bayar
+
+### 6.3 Bayar
+- [ ] Ringkasan pesanan dan total
+- [ ] Kolom "Nama pemesan" (contoh: Budi atau Meja 3)
+- [ ] Pilihan metode: QRIS atau Tunai
+- [ ] QRIS: tampilkan gambar QR warung (diunggah admin, simpan di Supabase Storage atau aset statis) dan petunjuk singkat
+- [ ] Tunai: pilihan Uang pas, 50.000, 100.000, plus **input nominal bebas**; kembalian dihitung otomatis; tidak boleh kurang dari total
+- [ ] Tombol "Sudah dibayar, masuk antrian" menyimpan pesanan dan pembayaran dalam satu transaksi, lalu membuka Antrian
+
+### 6.4 Antrian
+- [ ] Badge jumlah "N menunggu" di header
+- [ ] Kartu menunggu (urut terlama dulu): nomor, nama, daftar item, total, label Lunas QRIS/Tunai, tombol **Selesai**
+- [ ] Centang Selesai memindahkan ke bagian "Selesai (N)" dan mengisi `done_at`
+- [ ] Tombol Batal di bagian Selesai mengembalikan ke menunggu
+- [ ] Data tersinkron realtime bila dibuka di lebih dari satu perangkat (opsional, nilai tambah)
+
+### 6.5 Tambah menu
+- [ ] Form: nama menu, kategori (Nasi, Mie, Kwetiau, Minuman, Tambahan), harga, sakelar "Tersedia hari ini"
+- [ ] Validasi: nama wajib, harga angka >= 0
+- [ ] Simpan menu, menu baru langsung muncul di Order
+- [ ] Tidak ada upload foto
+
+### 6.6 Keuangan
+- [ ] Kartu saldo, uang masuk, uang keluar (rentang minggu ini)
+- [ ] **Line chart** dua garis: Masuk (biru, garis solid) dan Keluar (oranye tua, putus-putus), pilihan 7 hari dan 30 hari
+- [ ] Daftar transaksi terbaru (+ biru untuk masuk, - merah untuk keluar)
+- [ ] Tombol "+ Catat uang" membuka **drawer dari bawah dengan latar buram** (bukan halaman baru)
+- [ ] Drawer: pilih Uang masuk/keluar, nominal, kategori (masuk: Penjualan, Lainnya; keluar: Bahan, Gas, Gaji, Lainnya), tanggal, catatan, Simpan; tutup lewat X, ketuk area buram, atau Simpan
+- [ ] Pembayaran order otomatis membuat baris uang masuk kategori Penjualan
+
+### 6.7 Terlaris
+- [ ] Sakelar **Per hari / Per bulan**
+- [ ] Per hari: deretan tanggal untuk dipilih; per bulan: deretan bulan
+- [ ] Ringkasan: jumlah pesanan selesai dan total penjualan untuk periode terpilih
+- [ ] Top 3 menu dengan peringkat, jumlah porsi, dan batang perbandingan
+- [ ] Hanya menghitung pesanan berstatus `done`
+
+### 6.8 Navigasi
+- [ ] Tab bawah 5 item: Order, Antrian, Menu, Uang, Terlaris (tab aktif berlatar oranye)
+- [ ] Layar Bayar tidak memakai tab bawah (tombol kembali di header)
+
+## 7. Model data (PostgreSQL / Supabase)
+
+```sql
+create table menu (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  category text not null check (category in ('nasi','mie','kwetiau','minuman','tambahan')),
+  price integer not null check (price >= 0),
+  is_available boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table orders (
+  id uuid primary key default gen_random_uuid(),
+  order_no integer not null,
+  order_date date not null default ((now() at time zone 'Asia/Jakarta')::date),
+  customer_name text,
+  status text not null default 'waiting' check (status in ('waiting','done')),
+  total integer not null default 0,
+  created_at timestamptz not null default now(),
+  done_at timestamptz,
+  unique (order_date, order_no)
+);
+
+create table order_items (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references orders(id) on delete cascade,
+  menu_id uuid references menu(id) on delete set null,
+  name text not null,          -- salinan nama saat order
+  price integer not null,      -- salinan harga saat order
+  qty integer not null check (qty > 0)
+);
+
+create table payments (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null unique references orders(id) on delete cascade,
+  method text not null check (method in ('qris','cash')),
+  amount integer not null,
+  cash_received integer,
+  change_amount integer,
+  paid_at timestamptz not null default now()
+);
+
+create table cash_flow (
+  id uuid primary key default gen_random_uuid(),
+  type text not null check (type in ('in','out')),
+  category text not null,
+  amount integer not null check (amount > 0),
+  note text,
+  entry_date date not null default ((now() at time zone 'Asia/Jakarta')::date),
+  order_id uuid references orders(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+```
+
+Query top 3 (parameter `from` dan `to`):
+
+```sql
+select oi.name, sum(oi.qty) as qty
+from order_items oi
+join orders o on o.id = oi.order_id
+where o.status = 'done' and o.order_date between :from and :to
+group by oi.name
+order by qty desc
+limit 3;
+```
+
+Keamanan: aktifkan **Row Level Security** di semua tabel; hanya pengguna `authenticated` (admin) yang boleh baca dan tulis.
+
+## 8. Aturan bisnis
+
+- Nomor pesanan (`order_no`) naik per hari dan kembali ke 1 tiap hari (zona Asia/Jakarta).
+- Pesanan baru **selalu sudah dibayar** saat masuk antrian (alur bayar dulu).
+- Membuat pesanan = satu fungsi database atomik (`create_order`): isi `orders`, `order_items`, `payments`, dan `cash_flow` (masuk/Penjualan) sekaligus. Gagal satu, batal semua.
+- Harga di `order_items` adalah salinan saat order; mengubah harga menu tidak mengubah riwayat.
+- Membatalkan Selesai mengosongkan `done_at`, uang masuk tetap tercatat.
+- Saldo = total masuk - total keluar pada periode.
+
+## 9. Fase pengerjaan (step by step)
+
+### Fase 0: Persiapan
+- [x] Desain layout selesai (canvas Nasgor Mualaf)
+- [x] Keputusan database: Supabase
+- [ ] Buat repo GitHub, akun Supabase, akun Vercel/Netlify
+- [x] Export artboard desain ke folder `/design`
+- [x] Taruh `prd.md` dan `agent.md` di akar repo
+
+### Fase 1: Fondasi proyek
+- [x] Inisialisasi Next.js + React + TypeScript + Tailwind (App Router)
+- [x] Atur token desain (warna, font Lilita One dan Baloo 2) di CSS global
+- [x] Komponen dasar: tombol, input, chip, kartu, header, tab bawah, drawer
+- [x] Kerangka rute untuk 7 layar dengan data tiruan
+- [x] File `.env.example`, `.env` masuk `.gitignore`
+
+### Fase 2: Database dan auth
+- [ ] Buat tabel di bagian 7 lewat file migrasi di `/supabase/migrations`
+- [ ] Aktifkan RLS dan kebijakan untuk admin
+- [ ] Buat akun admin pertama
+- [ ] Fungsi `create_order` (atomik) dan pengujiannya
+- [ ] Data awal (seed): beberapa menu contoh
+
+### Fase 3: Login
+- [ ] Layar Login terhubung Supabase Auth
+- [ ] Penjaga rute (guard) dan logout
+
+### Fase 4: Menu dan Order
+- [ ] Tambah menu tersimpan ke database
+- [ ] Order membaca menu dari database, search bar, stepper, bar total
+- [ ] Keranjang terbawa ke layar Bayar
+
+### Fase 5: Bayar dan Antrian
+- [ ] Layar Bayar (QRIS dan Tunai) memanggil `create_order`
+- [ ] Antrian membaca pesanan, centang Selesai dan Batal
+- [ ] (Opsional) Sinkron realtime antrian
+
+### Fase 6: Keuangan
+- [ ] Ringkasan saldo, masuk, keluar dari database
+- [ ] Line chart 7 hari dan 30 hari
+- [ ] Daftar transaksi terbaru
+- [ ] Drawer Catat uang menyimpan ke `cash_flow`
+
+### Fase 7: Terlaris
+- [ ] Top 3 per hari
+- [ ] Top 3 per bulan
+- [ ] Ringkasan pesanan dan penjualan periode
+
+### Fase 8: Poles dan uji
+- [ ] Cocokkan tampilan dengan `/design` di layar 390 px
+- [ ] Kondisi kosong, memuat, dan galat di tiap layar
+- [ ] Uji alur lengkap di HP: login, order, bayar tunai, bayar QRIS, antrian, selesai, cek Keuangan dan Terlaris
+- [ ] Aksesibilitas dasar: target sentuh >= 44 px, label pada tombol ikon
+
+### Fase 9: Rilis
+- [ ] Deploy ke Vercel/Netlify, isi variabel lingkungan
+- [ ] Jadikan PWA (ikon, manifest) dan pasang di HP admin
+- [ ] Aktifkan backup database dan periksa kebijakan RLS sekali lagi
+- [ ] Catat cara pemakaian singkat untuk admin
+
+## 10. Definisi selesai (per tugas)
+
+Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilannya cocok dengan desain, datanya benar di database, dan sudah dicoba lewat alur nyata. Tidak boleh ada kunci rahasia di kode.
+
+## 11. Keputusan terbuka
+
+- Login memakai "username": Supabase Auth bawaan memakai email. Pilihan: (a) ganti label jadi Email, atau (b) ubah username menjadi email internal seperti `nama@nasgormualaf.app`. Putuskan di Fase 3.
+- Gambar QR QRIS: diunggah lewat layar pengaturan, atau ditaruh sebagai berkas statis? Putuskan di Fase 5.
+- Edit/hapus menu: belum didesain; tambahkan setelah v1 bila perlu.
+
+## 12. Log Pengerjaan
+
+| Tanggal | Fase | Yang dikerjakan |
+|---|---|---|
+| 2026-12-16 | 0 | PRD dan desain layout dibuat |
+| 2026-12-16 | 1 | Kerangka Next.js + Tailwind, token desain, 7 layar UI dengan data tiruan, login sementara admin/12345678, cocokkan tampilan dengan `/design` di 390 px |
