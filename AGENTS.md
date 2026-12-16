@@ -29,7 +29,7 @@ React + Next.js (App Router) + TypeScript, Tailwind CSS, Supabase (Postgres + Au
 /design                 PNG acuan desain
 /supabase/migrations    file SQL berurutan (satu perubahan, satu file)
 /src
-  /app                  rute layar (Login, Order, Antrian, Menu, Keuangan, Terlaris)
+  /app                  rute layar (Login, Order, Antrian, Keuangan, Terlaris, Pengaturan)
   /components           komponen UI bersama (Button, Chip, Card, Drawer, TabBar)
   /lib                  klien Supabase, format rupiah dan tanggal, tipe data
   /hooks                pengambilan data (useMenu, useOrders, useCashFlow, ...)
@@ -84,12 +84,13 @@ Aturan kode:
 | Layar | File desain | Perilaku inti |
 |---|---|---|
 | Login | `01-login.png` | masuk lewat Supabase Auth |
-| Order | `02-order.png` | cari menu, stepper, bar total, Bayar; tanggal + jam WIB di header |
-| Pembayaran | `03-bayar.png` | drawer dari Order: QRIS atau Tunai, kembalian, masuk antrian (bukan halaman baru) |
+| Order | `02-order.png` | cari menu, stepper, bar total, Bayar; tanggal + jam WIB di header; ikon menu membuka drawer kelola menu |
+| Pembayaran | `03-bayar.png` | drawer dari Order: ceklist QRIS atau Tunai (QR di luar aplikasi), masuk antrian (bukan halaman baru) |
 | Antrian | `04-antrian.png` | centang Selesai, Batal |
-| Tambah menu | `05-tambah-menu.png` | simpan menu baru, hapus menu, tanpa foto |
+| Menu | `05-tambah-menu.png` | drawer dari ikon di Order: tambah dan hapus menu, tanpa foto |
 | Keuangan | `06-keuangan.png`, `07-keuangan-drawer.png` | ringkasan, line chart, drawer Catat uang |
 | Terlaris | `08-terlaris.png` | top 3 per hari dan per bulan |
+| Pengaturan | belum ada desain | tab Setelan: ganti password, keluar |
 
 Data di desain (nama pembeli, harga, angka grafik) hanya contoh; jangan dimasukkan ke aplikasi nyata kecuali sebagai data seed.
 

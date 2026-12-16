@@ -1,15 +1,21 @@
 "use client";
 
-import { ChartColumn, Clock, NotebookText, UtensilsCrossed, Wallet } from "lucide-react";
+import {
+  ChartColumn,
+  Clock,
+  NotebookText,
+  Settings,
+  Wallet,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/order", label: "Order", icon: NotebookText },
   { href: "/antrian", label: "Antrian", icon: Clock },
-  { href: "/menu", label: "Menu", icon: UtensilsCrossed },
   { href: "/keuangan", label: "Uang", icon: Wallet },
   { href: "/terlaris", label: "Terlaris", icon: ChartColumn },
+  { href: "/pengaturan", label: "Setelan", icon: Settings },
 ];
 
 export function TabBar() {

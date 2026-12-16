@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Search } from "lucide-react";
+import { Search, UtensilsCrossed } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { AppHeader } from "@/components/app-header";
@@ -8,9 +8,9 @@ import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
 import { CurrentDateTime } from "@/components/current-date";
+import { MenuDrawer } from "@/components/menu-drawer";
 import { PaymentDrawer } from "@/components/payment-drawer";
 import { Stepper } from "@/components/stepper";
-import { logout } from "@/lib/auth";
 import { formatRupiah } from "@/lib/format";
 import { getMenus, getMenusServer, subscribeMenus } from "@/lib/menu-store";
 import type { OrderLine } from "@/lib/types";
@@ -24,6 +24,7 @@ export default function OrderPage() {
   const [kategori, setKategori] = useState<Kategori>("semua");
   const [keranjang, setKeranjang] = useState<Record<string, number>>({});
   const [bayarBuka, setBayarBuka] = useState(false);
+  const [menuBuka, setMenuBuka] = useState(false);
 
   const kata = cari.trim().toLowerCase();
   const menu = menus
@@ -62,18 +63,15 @@ export default function OrderPage() {
       <AppHeader
         title="Order"
         right={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <CurrentDateTime />
             <button
               type="button"
-              aria-label="Keluar"
-              onClick={() => {
-                logout();
-                router.replace("/login");
-              }}
+              aria-label="Kelola menu"
+              onClick={() => setMenuBuka(true)}
               className="flex size-11 items-center justify-center rounded-full active:bg-black/10"
             >
-              <LogOut className="size-5" strokeWidth={2.5} />
+              <UtensilsCrossed className="size-6" strokeWidth={2.5} />
             </button>
           </div>
         }
@@ -168,6 +166,8 @@ export default function OrderPage() {
         total={total}
         onPaid={selesaiBayar}
       />
+
+      <MenuDrawer open={menuBuka} onClose={() => setMenuBuka(false)} />
     </>
   );
 }

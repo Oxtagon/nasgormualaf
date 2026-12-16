@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
-import { Chip } from "@/components/chip";
 import { Drawer } from "@/components/drawer";
 import { Field, Input } from "@/components/form";
 import { formatRupiah } from "@/lib/format";
@@ -23,17 +22,12 @@ type Props = {
 export function PaymentDrawer({ open, onClose, lines, total, onPaid }: Props) {
   const [nama, setNama] = useState("");
   const [metode, setMetode] = useState<PaymentMethod>("qris");
-  const [uang, setUang] = useState("");
 
-  const dibayar = Number(uang || 0);
-  const kembalian = dibayar - total;
-  const tunaiKurang = metode === "cash" && dibayar < total;
   const jumlahItem = lines.reduce((sum, l) => sum + l.qty, 0);
 
   function reset() {
     setNama("");
     setMetode("qris");
-    setUang("");
   }
 
   function tutup() {
@@ -90,6 +84,7 @@ export function PaymentDrawer({ open, onClose, lines, total, onPaid }: Props) {
         <button
           type="button"
           onClick={() => setMetode("qris")}
+          aria-pressed={metode === "qris"}
           className={`h-12 flex-1 rounded-full text-lg font-extrabold ${
             metode === "qris"
               ? "bg-ink text-cream"
@@ -101,6 +96,7 @@ export function PaymentDrawer({ open, onClose, lines, total, onPaid }: Props) {
         <button
           type="button"
           onClick={() => setMetode("cash")}
+          aria-pressed={metode === "cash"}
           className={`h-12 flex-1 rounded-full text-lg font-extrabold ${
             metode === "cash"
               ? "bg-ink text-cream"
@@ -110,62 +106,16 @@ export function PaymentDrawer({ open, onClose, lines, total, onPaid }: Props) {
           Tunai
         </button>
       </div>
-
-      {metode === "qris" ? (
-        <Card className="mt-3 flex items-center gap-4 p-3">
-          <div className="flex h-[92px] w-[92px] shrink-0 items-center justify-center rounded-[14px] border-2 border-dashed border-ink bg-cream p-2 text-center text-sm leading-tight font-bold">
-            QR QRIS warung
-          </div>
-          <p className="text-[15px] leading-snug">
-            Minta pembeli scan, lalu pastikan pembayaran sudah masuk.
-          </p>
-        </Card>
-      ) : (
-        <Card className="mt-3 p-4">
-          <p className="text-[15px] font-bold">Uang diterima</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Chip
-              active={dibayar === total}
-              onClick={() => setUang(String(total))}
-              className="h-10 px-3 text-[15px]"
-            >
-              Uang pas
-            </Chip>
-            {[50000, 100000].map((n) => (
-              <Chip
-                key={n}
-                active={dibayar === n}
-                onClick={() => setUang(String(n))}
-                className="h-10 px-3 text-[15px]"
-              >
-                {formatRupiah(n)}
-              </Chip>
-            ))}
-          </div>
-          <Input
-            inputMode="numeric"
-            placeholder="Nominal lain"
-            aria-label="Nominal uang diterima"
-            value={uang}
-            onChange={(e) => setUang(e.target.value.replace(/\D/g, ""))}
-            className="mt-3"
-          />
-          {uang !== "" && (
-            <p
-              className={`mt-2 text-lg font-bold ${tunaiKurang ? "text-out" : "text-in"}`}
-            >
-              {tunaiKurang
-                ? `Uang kurang ${formatRupiah(-kembalian)}`
-                : `Kembalian ${formatRupiah(kembalian)}`}
-            </p>
-          )}
-        </Card>
-      )}
+      <p className="mt-2.5 text-[15px] text-muted">
+        {metode === "qris"
+          ? "Pastikan pembayaran QRIS sudah masuk."
+          : "Pastikan uang tunai sudah diterima."}
+      </p>
 
       <Button
         type="button"
         size="lg"
-        disabled={tunaiKurang || lines.length === 0}
+        disabled={lines.length === 0}
         onClick={bayar}
         className="mt-5 w-full"
       >

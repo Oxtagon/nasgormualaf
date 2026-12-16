@@ -20,11 +20,12 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 **Termasuk (v1)**
 - Login admin
 - Order dengan pencarian menu
-- Pembayaran QRIS (konfirmasi manual) dan Tunai (hitung kembalian)
+- Pembayaran QRIS (konfirmasi manual) dan Tunai (tanpa hitung kembalian)
 - Antrian dengan centang Selesai
 - Tambah menu dan hapus menu
 - Keuangan: saldo, uang masuk/keluar, line chart, transaksi terbaru, catat uang lewat drawer
 - Terlaris: top 3 per hari dan per bulan
+- Pengaturan: ganti password dan keluar
 
 **Belum termasuk (jangan dikerjakan kecuali diminta)**
 - Edit menu, foto menu (sengaja dihapus dari desain)
@@ -53,8 +54,8 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 ## 5. Alur utama
 
 1. Admin login.
-2. **Order:** cari/pilih menu, atur jumlah, tekan **Bayar**.
-3. **Pembayaran (drawer di Order, latar buram):** isi nama pemesan, pilih QRIS atau Tunai, konfirmasi **Sudah dibayar, masuk antrian**. Tidak ada halaman Bayar terpisah.
+2. **Order:** cari/pilih menu, atur jumlah, tekan **Bayar**. Ikon menu di header membuka drawer kelola menu (tambah/hapus).
+3. **Pembayaran (drawer di Order, latar buram):** isi nama pemesan, centang **QRIS** atau **Tunai**, konfirmasi **Sudah dibayar, masuk antrian**. Tidak ada halaman Bayar terpisah dan tidak ada gambar QR di aplikasi (QRIS ditaruh di luar, misalnya dicetak di meja).
 4. Pesanan muncul di **Antrian** dengan label Lunas QRIS/Tunai.
 5. Setelah selesai dimasak dan diserahkan, admin mencentang **Selesai**. Pesanan pindah ke bagian Selesai (bisa dibatalkan).
 6. Pembayaran otomatis tercatat sebagai uang masuk (kategori Penjualan) di **Keuangan**.
@@ -75,6 +76,7 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [ ] Baris menu: inisial, nama, harga, stepper `-` jumlah `+`
 - [ ] Hanya menu `is_available = true` yang tampil
 - [ ] Bar total di bawah (jumlah item, total, tombol Bayar), muncul bila ada item
+- [ ] Ikon menu di kanan atas header membuka drawer kelola menu (tambah/hapus)
 - [ ] Tombol Bayar membuka **drawer Pembayaran** (latar buram), bukan halaman baru
 - [ ] Layout menyesuaikan HP (1 kolom), tablet (2 kolom), laptop (3 kolom)
 
@@ -82,9 +84,9 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [ ] Drawer dari bawah dengan latar buram, bisa ditutup lewat X atau ketuk area buram
 - [ ] Ringkasan pesanan dan total
 - [ ] Kolom "Nama pemesan" (contoh: Budi atau Meja 3)
-- [ ] Pilihan metode: QRIS atau Tunai
-- [ ] QRIS: tampilkan gambar QR warung (diunggah admin, simpan di Supabase Storage atau aset statis) dan petunjuk singkat
-- [ ] Tunai: pilihan Uang pas, 50.000, 100.000, plus **input nominal bebas**; kembalian dihitung otomatis; tidak boleh kurang dari total
+- [ ] Ceklist metode: QRIS atau Tunai (hanya satu yang aktif)
+- [ ] Gambar QR tidak ditampilkan di aplikasi; QRIS ditaruh di luar (cetak/tempel di meja). Aplikasi hanya mencatat metodenya
+- [ ] Tidak menghitung kembalian; admin memastikan uang tunai sudah diterima
 - [ ] Tombol "Sudah dibayar, masuk antrian" menyimpan pesanan dan pembayaran dalam satu transaksi, lalu membuka Antrian
 
 ### 6.4 Antrian
@@ -94,7 +96,8 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [ ] Tombol Batal di bagian Selesai mengembalikan ke menunggu
 - [ ] Data tersinkron realtime bila dibuka di lebih dari satu perangkat (opsional, nilai tambah)
 
-### 6.5 Tambah menu
+### 6.5 Kelola menu (drawer dari Order)
+- [ ] Ikon menu di header Order membuka drawer "Menu" (bukan halaman/tab terpisah)
 - [ ] Form: nama menu, kategori (Nasi, Mie, Kwetiau, Minuman, Tambahan), harga, sakelar "Tersedia hari ini"
 - [ ] Validasi: nama wajib, harga angka >= 0
 - [ ] Simpan menu, menu baru langsung muncul di Order
@@ -118,8 +121,14 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [ ] Hanya menghitung pesanan berstatus `done`
 
 ### 6.8 Navigasi
-- [ ] Tab bawah 5 item: Order, Antrian, Menu, Uang, Terlaris (tab aktif berlatar oranye)
+- [ ] Tab bawah 5 item: Order, Antrian, Uang, Terlaris, Setelan (tab aktif berlatar oranye)
 - [ ] Layout menyesuaikan lebar layar: HP (390 px), tablet (720 px), laptop (1040 px)
+
+### 6.9 Pengaturan
+- [ ] Tab Setelan berisi form "Ganti password": password sekarang dan password baru (minimal 8 karakter)
+- [ ] Password sekarang salah menampilkan pesan jelas; berhasil menampilkan pesan sukses
+- [ ] Tombol Keluar (logout)
+- [ ] Password masih disimpan sementara di browser; pindah ke Supabase Auth di Fase 3
 
 ## 7. Model data (PostgreSQL / Supabase)
 
@@ -212,7 +221,7 @@ Keamanan: aktifkan **Row Level Security** di semua tabel; hanya pengguna `authen
 - [x] Inisialisasi Next.js + React + TypeScript + Tailwind (App Router)
 - [x] Atur token desain (warna, font Lilita One dan Baloo 2) di CSS global
 - [x] Komponen dasar: tombol, input, chip, kartu, header, tab bawah, drawer
-- [x] Kerangka rute untuk 7 layar dengan data tiruan
+- [x] Kerangka rute untuk layar utama dengan data tiruan
 - [x] File `.env.example`, `.env` masuk `.gitignore`
 
 ### Fase 2: Database dan auth
@@ -224,10 +233,11 @@ Keamanan: aktifkan **Row Level Security** di semua tabel; hanya pengguna `authen
 
 ### Fase 3: Login
 - [ ] Layar Login terhubung Supabase Auth
+- [ ] Ganti password memakai Supabase Auth (bukan lagi disimpan di browser)
 - [ ] Penjaga rute (guard) dan logout
 
 ### Fase 4: Menu dan Order
-- [ ] Tambah dan hapus menu tersimpan ke database
+- [ ] Tambah dan hapus menu (drawer di Order) tersimpan ke database
 - [ ] Order membaca menu dari database, search bar, stepper, bar total
 - [ ] Keranjang terbawa ke drawer Pembayaran
 
@@ -266,7 +276,6 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 ## 11. Keputusan terbuka
 
 - Login memakai "username": Supabase Auth bawaan memakai email. Pilihan: (a) ganti label jadi Email, atau (b) ubah username menjadi email internal seperti `nama@nasgormualaf.app`. Putuskan di Fase 3.
-- Gambar QR QRIS: diunggah lewat layar pengaturan, atau ditaruh sebagai berkas statis? Putuskan di Fase 5.
 - Edit menu: belum didesain; tambahkan setelah v1 bila perlu.
 
 ## 12. Log Pengerjaan
@@ -276,3 +285,4 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 | 2026-12-16 | 0 | PRD dan desain layout dibuat |
 | 2026-12-16 | 1 | Kerangka Next.js + Tailwind, token desain, 7 layar UI dengan data tiruan, login sementara admin/12345678, cocokkan tampilan dengan `/design` di 390 px |
 | 2026-12-16 | 1 | Pembayaran dipindah ke drawer ber-blur di Order (halaman Bayar dihapus), hapus menu, tanggal + jam WIB berjalan di header Order, layout responsif HP/tablet/laptop |
+| 2026-12-16 | 1 | Kelola menu pindah ke ikon di header Order (tab Menu dihapus), tab Setelan dengan ganti password + keluar, pembayaran cukup ceklist QRIS/Tunai tanpa gambar QR dan kembalian |

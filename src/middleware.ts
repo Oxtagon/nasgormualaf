@@ -19,8 +19,8 @@ export const config = {
     "/login",
     "/order",
     "/antrian",
-    "/menu",
     "/keuangan",
     "/terlaris",
+    "/pengaturan",
   ],
 };
