@@ -3,7 +3,7 @@
 > Dokumen ini adalah sumber kebenaran untuk apa yang dibangun dan sudah sampai mana.
 > **Penanda:** `[x]` = selesai, `[ ]` = belum. Agent wajib mengubah `[ ]` jadi `[x]` setelah tugas selesai dan teruji, lalu menulis satu baris di bagian **Log Pengerjaan** paling bawah.
 
-**Status keseluruhan:** Fase 1 dari 9 selesai (kerangka UI dengan data tiruan, animasi GSAP, laporan PDF) | Terakhir diperbarui: 2026-12-16
+**Status keseluruhan:** Fase 1 dari 9 selesai (kerangka UI dengan data tiruan, animasi GSAP, laporan PDF, sesi login aman di server) | Terakhir diperbarui: 2026-12-16
 
 ---
 
@@ -129,11 +129,18 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [ ] Tab Setelan berisi form "Ganti password": password sekarang dan password baru (minimal 8 karakter)
 - [ ] Password sekarang salah menampilkan pesan jelas; berhasil menampilkan pesan sukses
 - [ ] Tombol Keluar (logout)
-- [ ] Password masih disimpan sementara di browser; pindah ke Supabase Auth di Fase 3
+- [x] Password tidak disimpan di browser; sementara disimpan ter-hash (scrypt) di server aplikasi sampai pindah ke Supabase Auth di Fase 3
 
 ### 6.10 Animasi dan layar loading (permintaan pemilik)
 - [x] Animasi GSAP: transisi antarhalaman, pil aktif dock bergeser, kartu muncul saat di-scroll, drawer naik/turun dengan latar buram
 - [x] Layar loading beruang (`public/brand/bera.png`) setelah login sebelum Order tampil
+
+### 6.11 Keamanan sesi login (permintaan pemilik)
+- [x] Login diverifikasi di server; cookie sesi `HttpOnly`, `SameSite=Lax`, ditandatangani (`AUTH_SECRET`), dan tidak bisa dipalsukan dari browser
+- [x] Semua rute aplikasi hanya bisa dibuka setelah login; tautan langsung tanpa sesi dan tab baru diarahkan ke `/login`
+- [x] Menekan Keluar menghapus cookie sesi dan penanda tab; halaman terproteksi tidak di-cache sehingga tombol Kembali tidak membuka data
+- [x] Password tidak disimpan di browser; perubahan password disimpan ter-hash di server (sementara sampai Supabase Auth Fase 3)
+- [x] Percobaan login dibatasi (5 kali gagal per 5 menit per IP) dan header keamanan dasar (CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy) dipasang
 
 ## 7. Model data (PostgreSQL / Supabase)
 
@@ -294,3 +301,4 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 | 2026-12-16 | 1 | Impor CSV di Keuangan (kolom: tanggal, tipe masuk/keluar, kategori, catatan, nominal) dengan validasi tanggal dan nominal serta pesan galat |
 | 2026-12-16 | 1 | Animasi GSAP (transisi halaman, pil dock, reveal saat scroll, drawer), layar loading beruang setelah login, Cetak PDF laporan bulanan menggantikan Impor CSV, middleware dipindah ke proxy |
 | 2026-12-16 | 1 | Tombol kelola menu di header Order diberi lingkaran gelap dan border agar jelas terlihat sebagai tombol |
+| 2026-12-16 | 1 | Keamanan sesi: login diverifikasi di server dengan cookie HttpOnly bertanda tangan, rute terlindungi diarahkan ke /login termasuk tautan langsung/tab baru, logout menghapus sesi, password tidak lagi di localStorage (hash scrypt di server), batas percobaan login, header keamanan |

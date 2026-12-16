@@ -100,6 +100,7 @@ export function cetakLaporanBulanan(entri: CashEntry[], bulan: string) {
 
   const jendela = window.open("", "_blank", "width=900,height=700");
   if (!jendela) return false;
+  jendela.opener = null;
   jendela.document.write(html);
   jendela.document.close();
   jendela.focus();

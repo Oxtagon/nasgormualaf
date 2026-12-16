@@ -1,26 +1,34 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { Field, Input } from "@/components/form";
 import { login } from "@/lib/auth";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [nama, setNama] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [mengirim, setMengirim] = useState(false);
 
-  function kirim(e: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    window.localStorage.removeItem("nasgor-password");
+  }, []);
+
+  async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (login(nama, password)) {
-      sessionStorage.setItem("nasgor-loading", "1");
-      router.replace("/order");
+    if (mengirim) return;
+    setError("");
+    setMengirim(true);
+    const salah = await login(nama, password);
+    if (salah) {
+      setError(salah);
+      setMengirim(false);
       return;
     }
-    setError("Nama Ordal atau password salah.");
+    sessionStorage.setItem("nasgor-loading", "1");
+    window.location.replace("/order");
   }
 
   return (
@@ -72,8 +80,13 @@ export default function LoginPage() {
             </p>
           )}
 
-          <Button type="submit" size="lg" className="mt-[22px] w-full">
-            Masuk
+          <Button
+            type="submit"
+            size="lg"
+            disabled={mengirim}
+            className="mt-[22px] w-full"
+          >
+            {mengirim ? "Memeriksa..." : "Masuk"}
           </Button>
         </form>
       </div>

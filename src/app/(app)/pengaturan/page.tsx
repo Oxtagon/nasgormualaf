@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/button";
@@ -9,24 +8,35 @@ import { Field, Input } from "@/components/form";
 import { gantiPassword, logout } from "@/lib/auth";
 
 export default function PengaturanPage() {
-  const router = useRouter();
   const [lama, setLama] = useState("");
   const [baru, setBaru] = useState("");
   const [pesan, setPesan] = useState("");
   const [galat, setGalat] = useState("");
+  const [menyimpan, setMenyimpan] = useState(false);
+  const [keluar, setKeluar] = useState(false);
 
-  function simpan(e: FormEvent<HTMLFormElement>) {
+  async function simpan(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const salah = gantiPassword(lama, baru);
+    if (menyimpan) return;
+    setMenyimpan(true);
+    setGalat("");
+    setPesan("");
+    const salah = await gantiPassword(lama, baru);
+    setMenyimpan(false);
     if (salah) {
       setGalat(salah);
-      setPesan("");
       return;
     }
-    setGalat("");
     setPesan("Password berhasil diganti.");
     setLama("");
     setBaru("");
+  }
+
+  async function tombolKeluar() {
+    if (keluar) return;
+    setKeluar(true);
+    await logout();
+    window.location.replace("/login");
   }
 
   return (
@@ -72,8 +82,13 @@ export default function PengaturanPage() {
               </p>
             )}
 
-            <Button type="submit" size="lg" className="mt-5 w-full">
-              Simpan password
+            <Button
+              type="submit"
+              size="lg"
+              disabled={menyimpan}
+              className="mt-5 w-full"
+            >
+              {menyimpan ? "Menyimpan..." : "Simpan password"}
             </Button>
           </form>
         </Card>
@@ -82,18 +97,16 @@ export default function PengaturanPage() {
           type="button"
           variant="outline"
           size="lg"
-          onClick={() => {
-            logout();
-            router.replace("/login");
-          }}
+          disabled={keluar}
+          onClick={tombolKeluar}
           className="mt-4 w-full"
         >
-          Keluar
+          {keluar ? "Keluar..." : "Keluar"}
         </Button>
 
         <p className="mt-3 text-center text-sm text-muted">
-          Password tersimpan di perangkat ini sampai login tersambung ke
-          database.
+          Password tidak disimpan di browser; sementara disimpan aman di server
+          aplikasi sampai login tersambung ke database.
         </p>
       </div>
     </>
