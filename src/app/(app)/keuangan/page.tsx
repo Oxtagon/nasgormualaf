@@ -1,7 +1,7 @@
 "use client";
 
-import { Plus, Upload } from "lucide-react";
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Plus, Printer } from "lucide-react";
+import { useState, type FormEvent } from "react";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
@@ -10,12 +10,13 @@ import { Chip } from "@/components/chip";
 import { Drawer } from "@/components/drawer";
 import { Field, Input } from "@/components/form";
 import {
+  formatBulanInput,
   formatRupiah,
   formatTanggalInput,
   formatTanggalPendek,
   formatTanggalTeks,
 } from "@/lib/format";
-import { parseCashCsv } from "@/lib/csv";
+import { cetakLaporanBulanan } from "@/lib/laporan";
 import { CHART_7_HARI, CHART_30_HARI, MOCK_CASH } from "@/lib/mock";
 import type { CashEntry } from "@/lib/types";
 
@@ -26,7 +27,9 @@ export default function KeuanganPage() {
   const [entri, setEntri] = useState<CashEntry[]>(MOCK_CASH);
   const [rentang, setRentang] = useState<"7" | "30">("7");
   const [drawerBuka, setDrawerBuka] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [bulanLaporan, setBulanLaporan] = useState(
+    formatTanggalInput(new Date()).slice(0, 7),
+  );
   const [pesan, setPesan] = useState<{ ok: boolean; teks: string } | null>(null);
 
   const [tipe, setTipe] = useState<"in" | "out">("in");
@@ -75,25 +78,31 @@ export default function KeuanganPage() {
     tutup();
   }
 
-  async function impor(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
-    const hasil = parseCashCsv(await file.text());
-    if ("error" in hasil) {
-      setPesan({ ok: false, teks: hasil.error });
+  function cetak() {
+    if (!bulanLaporan) {
+      setPesan({ ok: false, teks: "Pilih bulan laporan dulu." });
       return;
     }
-
-    setEntri((list) => [...hasil.entries, ...list]);
-    setPesan({
-      ok: true,
-      teks: `${hasil.entries.length} transaksi dari ${file.name} berhasil diimpor.`,
-    });
+    if (cetakLaporanBulanan(entri, bulanLaporan)) {
+      setPesan({
+        ok: true,
+        teks: 'Jendela cetak dibuka. Pilih "Simpan sebagai PDF".',
+      });
+    } else {
+      setPesan({
+        ok: false,
+        teks: "Jendela cetak diblokir. Izinkan jendela baru lalu coba lagi.",
+      });
+    }
   }
 
   const data = rentang === "7" ? CHART_7_HARI : CHART_30_HARI;
+  const bulanTersedia = Array.from(
+    new Set([
+      formatTanggalInput(new Date()).slice(0, 7),
+      ...entri.map((e) => e.date.slice(0, 7)),
+    ]),
+  ).sort((a, b) => b.localeCompare(a));
 
   return (
     <>
@@ -113,7 +122,7 @@ export default function KeuanganPage() {
 
       <div className="px-6 pt-4 pb-6 lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
         <div>
-          <div className="rounded-[22px] bg-ink px-5 py-4">
+          <div data-reveal="" className="rounded-[22px] bg-ink px-5 py-4">
           <p className="text-base text-cream/80">Saldo minggu ini</p>
           <p className="mt-1 font-display text-[34px] leading-none text-cream">
             {formatRupiah(1790000)}
@@ -121,13 +130,13 @@ export default function KeuanganPage() {
         </div>
 
         <div className="mt-3 flex gap-3">
-          <div className="flex-1 rounded-[18px] border-2 border-in bg-white px-3 py-1.5">
+          <div data-reveal="" className="flex-1 rounded-[18px] border-2 border-in bg-white px-3 py-1.5">
             <p className="text-base leading-tight font-bold text-in">Uang masuk</p>
             <p className="text-[22px] leading-tight font-extrabold whitespace-nowrap">
               {formatRupiah(3860000)}
             </p>
           </div>
-          <div className="flex-1 rounded-[18px] border-2 border-dashed border-out bg-white px-3 py-1.5">
+          <div data-reveal="" className="flex-1 rounded-[18px] border-2 border-dashed border-out bg-white px-3 py-1.5">
             <p className="text-base leading-tight font-bold text-out">Uang keluar</p>
             <p className="text-[22px] leading-tight font-extrabold whitespace-nowrap">
               {formatRupiah(2070000)}
@@ -175,23 +184,36 @@ export default function KeuanganPage() {
         </div>
 
         <div className="mt-4 lg:mt-0">
-          <div className="mb-1 flex items-center justify-between gap-2">
+          <div className="mb-2 flex items-center justify-between gap-2">
             <h2 className="text-[22px] leading-tight">Transaksi terbaru</h2>
             <button
               type="button"
-              onClick={() => fileRef.current?.click()}
+              onClick={cetak}
               className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink px-3 text-[15px] font-extrabold"
             >
-              <Upload className="size-5" strokeWidth={3} />
-              Impor CSV
+              <Printer className="size-5" strokeWidth={3} />
+              Cetak PDF
             </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".csv,text/csv"
-              className="sr-only"
-              onChange={impor}
-            />
+          </div>
+          <div className="mb-2 flex items-center gap-2">
+            <label
+              htmlFor="bulan-laporan"
+              className="text-sm font-bold text-muted"
+            >
+              Bulan laporan
+            </label>
+            <select
+              id="bulan-laporan"
+              value={bulanLaporan}
+              onChange={(e) => setBulanLaporan(e.target.value)}
+              className="h-11 w-[190px] rounded-full border-2 border-ink bg-white px-4 text-[15px] font-bold"
+            >
+              {bulanTersedia.map((b) => (
+                <option key={b} value={b}>
+                  {formatBulanInput(b)}
+                </option>
+              ))}
+            </select>
           </div>
           {pesan && (
             <p
@@ -206,6 +228,7 @@ export default function KeuanganPage() {
           <div>
             {entri.map((e) => (
               <div
+                data-reveal=""
                 key={e.id}
                 className="flex items-center justify-between gap-3 border-b-2 border-line py-2"
               >

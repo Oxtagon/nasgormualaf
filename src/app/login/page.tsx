@@ -16,6 +16,7 @@ export default function LoginPage() {
   function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (login(nama, password)) {
+      sessionStorage.setItem("nasgor-loading", "1");
       router.replace("/order");
       return;
     }

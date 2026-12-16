@@ -3,7 +3,7 @@
 > Dokumen ini adalah sumber kebenaran untuk apa yang dibangun dan sudah sampai mana.
 > **Penanda:** `[x]` = selesai, `[ ]` = belum. Agent wajib mengubah `[ ]` jadi `[x]` setelah tugas selesai dan teruji, lalu menulis satu baris di bagian **Log Pengerjaan** paling bawah.
 
-**Status keseluruhan:** Fase 1 dari 9 selesai (kerangka UI dengan data tiruan) | Terakhir diperbarui: 2026-12-16
+**Status keseluruhan:** Fase 1 dari 9 selesai (kerangka UI dengan data tiruan, animasi GSAP, laporan PDF) | Terakhir diperbarui: 2026-12-16
 
 ---
 
@@ -112,7 +112,7 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [ ] Tombol "+ Catat uang" membuka **drawer dari bawah dengan latar buram** (bukan halaman baru)
 - [ ] Drawer: pilih Uang masuk/keluar, nominal, kategori (masuk: Penjualan, Lainnya; keluar: Bahan, Gas, Gaji, Lainnya), tanggal, catatan, Simpan; tutup lewat X, ketuk area buram, atau Simpan
 - [ ] Pembayaran order otomatis membuat baris uang masuk kategori Penjualan
-- [x] Tombol "Impor CSV" di daftar transaksi: file CSV berkolom tanggal, tipe (masuk/keluar), kategori, catatan, nominal; baris salah ditolak dengan pesan jelas
+- [x] Tombol "Cetak PDF" di daftar transaksi: pilih bulan laporan lalu cetak/simpan PDF berisi uang masuk, uang keluar, saldo, dan rincian transaksi bulan itu (menggantikan Impor CSV)
 
 ### 6.7 Terlaris
 - [ ] Sakelar **Per hari / Per bulan**
@@ -130,6 +130,10 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [ ] Password sekarang salah menampilkan pesan jelas; berhasil menampilkan pesan sukses
 - [ ] Tombol Keluar (logout)
 - [ ] Password masih disimpan sementara di browser; pindah ke Supabase Auth di Fase 3
+
+### 6.10 Animasi dan layar loading (permintaan pemilik)
+- [x] Animasi GSAP: transisi antarhalaman, pil aktif dock bergeser, kartu muncul saat di-scroll, drawer naik/turun dengan latar buram
+- [x] Layar loading beruang (`public/brand/bera.png`) setelah login sebelum Order tampil
 
 ## 7. Model data (PostgreSQL / Supabase)
 
@@ -288,3 +292,4 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 | 2026-12-16 | 1 | Pembayaran dipindah ke drawer ber-blur di Order (halaman Bayar dihapus), hapus menu, tanggal + jam WIB berjalan di header Order, layout responsif HP/tablet/laptop |
 | 2026-12-16 | 1 | Kelola menu pindah ke ikon di header Order (tab Menu dihapus), tab Setelan dengan ganti password + keluar, pembayaran cukup ceklist QRIS/Tunai tanpa gambar QR dan kembalian |
 | 2026-12-16 | 1 | Impor CSV di Keuangan (kolom: tanggal, tipe masuk/keluar, kategori, catatan, nominal) dengan validasi tanggal dan nominal serta pesan galat |
+| 2026-12-16 | 1 | Animasi GSAP (transisi halaman, pil dock, reveal saat scroll, drawer), layar loading beruang setelah login, Cetak PDF laporan bulanan menggantikan Impor CSV, middleware dipindah ke proxy |

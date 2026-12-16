@@ -63,6 +63,12 @@ export function formatBulanPendek(date: Date) {
   return bulanSingkat.format(date);
 }
 
+export function formatBulanInput(iso: string) {
+  const [tahun, bulan] = iso.split("-").map(Number);
+  if (!tahun || !bulan) return iso;
+  return formatBulan(new Date(Date.UTC(tahun, bulan - 1, 1)));
+}
+
 export function formatTanggalInput(date: Date) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     year: "numeric",

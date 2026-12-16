@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LoadingScreen } from "@/components/loading-screen";
 import { TabBar } from "@/components/tab-bar";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -8,6 +9,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <main className="pb-[calc(84px+env(safe-area-inset-bottom))]">{children}</main>
       </div>
       <TabBar />
+      <LoadingScreen />
     </>
   );
 }

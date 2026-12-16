@@ -74,6 +74,7 @@ export default function AntrianPage() {
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
               {selesai.map((o) => (
                 <div
+                  data-reveal=""
                   key={o.id}
                   className="flex items-center gap-3 rounded-[18px] bg-done px-4 py-3"
                 >
