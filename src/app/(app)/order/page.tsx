@@ -69,7 +69,7 @@ export default function OrderPage() {
               type="button"
               aria-label="Kelola menu"
               onClick={() => setMenuBuka(true)}
-              className="flex size-11 items-center justify-center rounded-full active:bg-black/10"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-ink text-cream active:bg-ink/80"
             >
               <UtensilsCrossed className="size-6" strokeWidth={2.5} />
             </button>

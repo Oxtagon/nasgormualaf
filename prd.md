@@ -293,3 +293,4 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 | 2026-12-16 | 1 | Kelola menu pindah ke ikon di header Order (tab Menu dihapus), tab Setelan dengan ganti password + keluar, pembayaran cukup ceklist QRIS/Tunai tanpa gambar QR dan kembalian |
 | 2026-12-16 | 1 | Impor CSV di Keuangan (kolom: tanggal, tipe masuk/keluar, kategori, catatan, nominal) dengan validasi tanggal dan nominal serta pesan galat |
 | 2026-12-16 | 1 | Animasi GSAP (transisi halaman, pil dock, reveal saat scroll, drawer), layar loading beruang setelah login, Cetak PDF laporan bulanan menggantikan Impor CSV, middleware dipindah ke proxy |
+| 2026-12-16 | 1 | Tombol kelola menu di header Order diberi lingkaran gelap dan border agar jelas terlihat sebagai tombol |
