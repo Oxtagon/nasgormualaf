@@ -112,6 +112,7 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [ ] Tombol "+ Catat uang" membuka **drawer dari bawah dengan latar buram** (bukan halaman baru)
 - [ ] Drawer: pilih Uang masuk/keluar, nominal, kategori (masuk: Penjualan, Lainnya; keluar: Bahan, Gas, Gaji, Lainnya), tanggal, catatan, Simpan; tutup lewat X, ketuk area buram, atau Simpan
 - [ ] Pembayaran order otomatis membuat baris uang masuk kategori Penjualan
+- [x] Tombol "Impor CSV" di daftar transaksi: file CSV berkolom tanggal, tipe (masuk/keluar), kategori, catatan, nominal; baris salah ditolak dengan pesan jelas
 
 ### 6.7 Terlaris
 - [ ] Sakelar **Per hari / Per bulan**
@@ -286,3 +287,4 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 | 2026-12-16 | 1 | Kerangka Next.js + Tailwind, token desain, 7 layar UI dengan data tiruan, login sementara admin/12345678, cocokkan tampilan dengan `/design` di 390 px |
 | 2026-12-16 | 1 | Pembayaran dipindah ke drawer ber-blur di Order (halaman Bayar dihapus), hapus menu, tanggal + jam WIB berjalan di header Order, layout responsif HP/tablet/laptop |
 | 2026-12-16 | 1 | Kelola menu pindah ke ikon di header Order (tab Menu dihapus), tab Setelan dengan ganti password + keluar, pembayaran cukup ceklist QRIS/Tunai tanpa gambar QR dan kembalian |
+| 2026-12-16 | 1 | Impor CSV di Keuangan (kolom: tanggal, tipe masuk/keluar, kategori, catatan, nominal) dengan validasi tanggal dan nominal serta pesan galat |

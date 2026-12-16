@@ -1,7 +1,7 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { Plus, Upload } from "lucide-react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
@@ -15,6 +15,7 @@ import {
   formatTanggalPendek,
   formatTanggalTeks,
 } from "@/lib/format";
+import { parseCashCsv } from "@/lib/csv";
 import { CHART_7_HARI, CHART_30_HARI, MOCK_CASH } from "@/lib/mock";
 import type { CashEntry } from "@/lib/types";
 
@@ -25,6 +26,8 @@ export default function KeuanganPage() {
   const [entri, setEntri] = useState<CashEntry[]>(MOCK_CASH);
   const [rentang, setRentang] = useState<"7" | "30">("7");
   const [drawerBuka, setDrawerBuka] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [pesan, setPesan] = useState<{ ok: boolean; teks: string } | null>(null);
 
   const [tipe, setTipe] = useState<"in" | "out">("in");
   const [kategori, setKategori] = useState("Penjualan");
@@ -70,6 +73,24 @@ export default function KeuanganPage() {
       ...list,
     ]);
     tutup();
+  }
+
+  async function impor(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const hasil = parseCashCsv(await file.text());
+    if ("error" in hasil) {
+      setPesan({ ok: false, teks: hasil.error });
+      return;
+    }
+
+    setEntri((list) => [...hasil.entries, ...list]);
+    setPesan({
+      ok: true,
+      teks: `${hasil.entries.length} transaksi dari ${file.name} berhasil diimpor.`,
+    });
   }
 
   const data = rentang === "7" ? CHART_7_HARI : CHART_30_HARI;
@@ -154,7 +175,34 @@ export default function KeuanganPage() {
         </div>
 
         <div className="mt-4 lg:mt-0">
-          <h2 className="mb-1 text-[22px] leading-tight">Transaksi terbaru</h2>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <h2 className="text-[22px] leading-tight">Transaksi terbaru</h2>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink px-3 text-[15px] font-extrabold"
+            >
+              <Upload className="size-5" strokeWidth={3} />
+              Impor CSV
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="sr-only"
+              onChange={impor}
+            />
+          </div>
+          {pesan && (
+            <p
+              role={pesan.ok ? "status" : "alert"}
+              className={`mb-2 text-[15px] font-bold ${
+                pesan.ok ? "text-in" : "text-out"
+              }`}
+            >
+              {pesan.teks}
+            </p>
+          )}
           <div>
             {entri.map((e) => (
               <div
