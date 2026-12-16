@@ -25,6 +25,17 @@ export function formatTanggal(date: Date) {
   return tanggalPanjang.format(date);
 }
 
+const jamSekarang = new Intl.DateTimeFormat("id-ID", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Asia/Jakarta",
+  hour12: false,
+});
+
+export function formatJam(date: Date) {
+  return jamSekarang.format(date);
+}
+
 export function formatTanggalPendek(date: Date) {
   return tanggalPendek.format(date);
 }

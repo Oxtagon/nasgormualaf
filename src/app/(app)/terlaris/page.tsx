@@ -38,8 +38,9 @@ export default function TerlarisPage() {
     <>
       <AppHeader title="Terlaris" />
 
-      <div className="px-6 pt-4 pb-6">
-        <div className="flex gap-3">
+      <div className="px-6 pt-4 pb-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+        <div>
+          <div className="flex gap-3">
           <button
             type="button"
             onClick={() => setMode("hari")}
@@ -108,9 +109,12 @@ export default function TerlarisPage() {
           </div>
         </div>
 
-        <h2 className="mt-5 mb-3 text-[22px]">Top 3 menu terlaris</h2>
+        </div>
 
-        <div className="space-y-2.5">
+        <div>
+          <h2 className="mt-5 mb-3 text-[22px] lg:mt-0">Top 3 menu terlaris</h2>
+
+          <div className="space-y-2.5">
           {top.map((t, i) => (
             <Card key={t.name} className="flex items-center gap-4 p-4">
               <span
@@ -137,6 +141,7 @@ export default function TerlarisPage() {
         <p className="mt-6 text-[15px] text-muted">
           Dihitung dari pesanan yang sudah dicentang selesai.
         </p>
+        </div>
       </div>
     </>
   );

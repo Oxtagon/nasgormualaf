@@ -35,9 +35,9 @@ export default function AntrianPage() {
       />
 
       <div className="px-6 pt-3 pb-6">
-        <div className="space-y-2.5">
+        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
           {menunggu.length === 0 && (
-            <p className="py-16 text-center text-lg text-muted">
+            <p className="py-16 text-center text-lg text-muted md:col-span-2 lg:col-span-3">
               Belum ada pesanan masuk
             </p>
           )}
@@ -71,7 +71,7 @@ export default function AntrianPage() {
         {selesai.length > 0 && (
           <>
             <h2 className="mt-6 mb-3 text-[22px]">Selesai ({selesai.length})</h2>
-            <div className="space-y-2.5">
+            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
               {selesai.map((o) => (
                 <div
                   key={o.id}

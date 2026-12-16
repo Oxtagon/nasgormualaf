@@ -17,7 +17,7 @@ export function TabBar() {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-line bg-cream pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto flex h-[82px] w-full max-w-[390px] items-center justify-around px-1">
+      <div className="mx-auto flex h-[82px] w-full max-w-[390px] items-center justify-around px-1 md:max-w-[720px] lg:max-w-[1040px]">
         {TABS.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
           return (

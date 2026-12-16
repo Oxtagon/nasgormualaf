@@ -11,7 +11,7 @@ type Props = {
 export function AppHeader({ title, right, back }: Props) {
   return (
     <header className="sticky top-0 z-20 bg-brand">
-      <div className="mx-auto flex h-[72px] w-full max-w-[390px] items-center gap-2 px-6">
+      <div className="mx-auto flex h-[72px] w-full max-w-[390px] items-center gap-2 px-6 md:max-w-[720px] lg:max-w-[1040px]">
         {back && (
           <Link
             href={back}

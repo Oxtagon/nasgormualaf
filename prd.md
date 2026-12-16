@@ -22,12 +22,12 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - Order dengan pencarian menu
 - Pembayaran QRIS (konfirmasi manual) dan Tunai (hitung kembalian)
 - Antrian dengan centang Selesai
-- Tambah menu
+- Tambah menu dan hapus menu
 - Keuangan: saldo, uang masuk/keluar, line chart, transaksi terbaru, catat uang lewat drawer
 - Terlaris: top 3 per hari dan per bulan
 
 **Belum termasuk (jangan dikerjakan kecuali diminta)**
-- Edit atau hapus menu, foto menu (sengaja dihapus dari desain)
+- Edit menu, foto menu (sengaja dihapus dari desain)
 - Integrasi QRIS otomatis lewat payment gateway
 - Mode offline penuh
 - Cetak struk, multi-cabang, banyak akun staf
@@ -54,7 +54,7 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 
 1. Admin login.
 2. **Order:** cari/pilih menu, atur jumlah, tekan **Bayar**.
-3. **Bayar:** isi nama pemesan, pilih QRIS atau Tunai, konfirmasi **Sudah dibayar, masuk antrian**.
+3. **Pembayaran (drawer di Order, latar buram):** isi nama pemesan, pilih QRIS atau Tunai, konfirmasi **Sudah dibayar, masuk antrian**. Tidak ada halaman Bayar terpisah.
 4. Pesanan muncul di **Antrian** dengan label Lunas QRIS/Tunai.
 5. Setelah selesai dimasak dan diserahkan, admin mencentang **Selesai**. Pesanan pindah ke bagian Selesai (bisa dibatalkan).
 6. Pembayaran otomatis tercatat sebagai uang masuk (kategori Penjualan) di **Keuangan**.
@@ -69,14 +69,17 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [ ] Tombol keluar (logout) tersedia (letakkan di tempat yang wajar, desain belum menentukannya)
 
 ### 6.2 Order
+- [ ] Tanggal dan jam sekarang (WIB) di kanan atas header, diperbarui tiap menit
 - [ ] Search bar "Cari menu", daftar tersaring saat mengetik; kosong menampilkan "Menu tidak ditemukan"
 - [ ] Chip kategori: Semua, Makanan, Minuman (Makanan = nasi, mie, kwetiau, tambahan)
 - [ ] Baris menu: inisial, nama, harga, stepper `-` jumlah `+`
 - [ ] Hanya menu `is_available = true` yang tampil
 - [ ] Bar total di bawah (jumlah item, total, tombol Bayar), muncul bila ada item
-- [ ] Tombol Bayar membawa keranjang ke layar Bayar
+- [ ] Tombol Bayar membuka **drawer Pembayaran** (latar buram), bukan halaman baru
+- [ ] Layout menyesuaikan HP (1 kolom), tablet (2 kolom), laptop (3 kolom)
 
-### 6.3 Bayar
+### 6.3 Pembayaran (drawer di Order)
+- [ ] Drawer dari bawah dengan latar buram, bisa ditutup lewat X atau ketuk area buram
 - [ ] Ringkasan pesanan dan total
 - [ ] Kolom "Nama pemesan" (contoh: Budi atau Meja 3)
 - [ ] Pilihan metode: QRIS atau Tunai
@@ -95,6 +98,8 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [ ] Form: nama menu, kategori (Nasi, Mie, Kwetiau, Minuman, Tambahan), harga, sakelar "Tersedia hari ini"
 - [ ] Validasi: nama wajib, harga angka >= 0
 - [ ] Simpan menu, menu baru langsung muncul di Order
+- [ ] Daftar menu di bawah form dengan tombol hapus per menu (minta konfirmasi dulu)
+- [ ] Menu yang dihapus langsung hilang dari Order
 - [ ] Tidak ada upload foto
 
 ### 6.6 Keuangan
@@ -114,7 +119,7 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 
 ### 6.8 Navigasi
 - [ ] Tab bawah 5 item: Order, Antrian, Menu, Uang, Terlaris (tab aktif berlatar oranye)
-- [ ] Layar Bayar tidak memakai tab bawah (tombol kembali di header)
+- [ ] Layout menyesuaikan lebar layar: HP (390 px), tablet (720 px), laptop (1040 px)
 
 ## 7. Model data (PostgreSQL / Supabase)
 
@@ -222,12 +227,12 @@ Keamanan: aktifkan **Row Level Security** di semua tabel; hanya pengguna `authen
 - [ ] Penjaga rute (guard) dan logout
 
 ### Fase 4: Menu dan Order
-- [ ] Tambah menu tersimpan ke database
+- [ ] Tambah dan hapus menu tersimpan ke database
 - [ ] Order membaca menu dari database, search bar, stepper, bar total
-- [ ] Keranjang terbawa ke layar Bayar
+- [ ] Keranjang terbawa ke drawer Pembayaran
 
 ### Fase 5: Bayar dan Antrian
-- [ ] Layar Bayar (QRIS dan Tunai) memanggil `create_order`
+- [ ] Drawer Pembayaran (QRIS dan Tunai) memanggil `create_order`
 - [ ] Antrian membaca pesanan, centang Selesai dan Batal
 - [ ] (Opsional) Sinkron realtime antrian
 
@@ -262,7 +267,7 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 
 - Login memakai "username": Supabase Auth bawaan memakai email. Pilihan: (a) ganti label jadi Email, atau (b) ubah username menjadi email internal seperti `nama@nasgormualaf.app`. Putuskan di Fase 3.
 - Gambar QR QRIS: diunggah lewat layar pengaturan, atau ditaruh sebagai berkas statis? Putuskan di Fase 5.
-- Edit/hapus menu: belum didesain; tambahkan setelah v1 bila perlu.
+- Edit menu: belum didesain; tambahkan setelah v1 bila perlu.
 
 ## 12. Log Pengerjaan
 
@@ -270,3 +275,4 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 |---|---|---|
 | 2026-12-16 | 0 | PRD dan desain layout dibuat |
 | 2026-12-16 | 1 | Kerangka Next.js + Tailwind, token desain, 7 layar UI dengan data tiruan, login sementara admin/12345678, cocokkan tampilan dengan `/design` di 390 px |
+| 2026-12-16 | 1 | Pembayaran dipindah ke drawer ber-blur di Order (halaman Bayar dihapus), hapus menu, tanggal + jam WIB berjalan di header Order, layout responsif HP/tablet/laptop |

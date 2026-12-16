@@ -90,8 +90,9 @@ export default function KeuanganPage() {
         }
       />
 
-      <div className="px-6 pt-4 pb-6">
-        <div className="rounded-[22px] bg-ink px-5 py-4">
+      <div className="px-6 pt-4 pb-6 lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <div>
+          <div className="rounded-[22px] bg-ink px-5 py-4">
           <p className="text-base text-cream/80">Saldo minggu ini</p>
           <p className="mt-1 font-display text-[34px] leading-none text-cream">
             {formatRupiah(1790000)}
@@ -150,30 +151,33 @@ export default function KeuanganPage() {
             </span>
           </div>
         </Card>
+        </div>
 
-        <h2 className="mt-4 mb-1 text-[22px] leading-tight">Transaksi terbaru</h2>
-        <div>
-          {entri.map((e) => (
-            <div
-              key={e.id}
-              className="flex items-center justify-between gap-3 border-b-2 border-line py-2"
-            >
-              <div className="min-w-0">
-                <p className="text-lg leading-tight font-bold">{e.note}</p>
-                <p className="text-[15px] leading-tight text-muted">
-                  {formatTanggalPendek(new Date(e.date))},{" "}
-                  {e.category.toLowerCase()}
+        <div className="mt-4 lg:mt-0">
+          <h2 className="mb-1 text-[22px] leading-tight">Transaksi terbaru</h2>
+          <div>
+            {entri.map((e) => (
+              <div
+                key={e.id}
+                className="flex items-center justify-between gap-3 border-b-2 border-line py-2"
+              >
+                <div className="min-w-0">
+                  <p className="text-lg leading-tight font-bold">{e.note}</p>
+                  <p className="text-[15px] leading-tight text-muted">
+                    {formatTanggalPendek(new Date(e.date))},{" "}
+                    {e.category.toLowerCase()}
+                  </p>
+                </div>
+                <p
+                  className={`shrink-0 text-lg font-extrabold ${
+                    e.type === "in" ? "text-in" : "text-out"
+                  }`}
+                >
+                  {e.type === "in" ? "+" : "-"} {formatRupiah(e.amount)}
                 </p>
               </div>
-              <p
-                className={`shrink-0 text-lg font-extrabold ${
-                  e.type === "in" ? "text-in" : "text-out"
-                }`}
-              >
-                {e.type === "in" ? "+" : "-"} {formatRupiah(e.amount)}
-              </p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
 

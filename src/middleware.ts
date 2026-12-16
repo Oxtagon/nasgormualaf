@@ -22,6 +22,5 @@ export const config = {
     "/menu",
     "/keuangan",
     "/terlaris",
-    "/bayar",
   ],
 };

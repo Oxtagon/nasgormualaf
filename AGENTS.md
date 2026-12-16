@@ -29,7 +29,7 @@ React + Next.js (App Router) + TypeScript, Tailwind CSS, Supabase (Postgres + Au
 /design                 PNG acuan desain
 /supabase/migrations    file SQL berurutan (satu perubahan, satu file)
 /src
-  /app                  rute layar (Login, Order, Bayar, Antrian, Menu, Keuangan, Terlaris)
+  /app                  rute layar (Login, Order, Antrian, Menu, Keuangan, Terlaris)
   /components           komponen UI bersama (Button, Chip, Card, Drawer, TabBar)
   /lib                  klien Supabase, format rupiah dan tanggal, tipe data
   /hooks                pengambilan data (useMenu, useOrders, useCashFlow, ...)
@@ -72,7 +72,7 @@ Aturan kode:
 **Font:** judul (`h1`, `h2`) memakai **Lilita One** (bobot 400), teks lain **Baloo 2** (500, 700, 800). Keduanya dari Google Fonts.
 
 **Bentuk dan ukuran**
-- Lebar acuan layar 390 px, padding samping 24 px, konten lebar 342 px.
+- Lebar acuan layar 390 px, padding samping 24 px, konten lebar 342 px. Di tablet melebar sampai 720 px (grid 2 kolom), di laptop sampai 1040 px (grid 3 kolom).
 - Header oranye tinggi 72 px. Tab bawah tinggi 82 px, 5 tab.
 - Kartu radius 18 sampai 22 px, border 2 px `#EFD9B8`. Tombol pil radius penuh, border 2 px `#2A1408`.
 - **Target sentuh minimal 44 px.** Teks minimal 14 px, input 18 px.
@@ -84,10 +84,10 @@ Aturan kode:
 | Layar | File desain | Perilaku inti |
 |---|---|---|
 | Login | `01-login.png` | masuk lewat Supabase Auth |
-| Order | `02-order.png` | cari menu, stepper, bar total, Bayar |
-| Bayar | `03-bayar.png` | QRIS atau Tunai, kembalian, masuk antrian |
+| Order | `02-order.png` | cari menu, stepper, bar total, Bayar; tanggal + jam WIB di header |
+| Pembayaran | `03-bayar.png` | drawer dari Order: QRIS atau Tunai, kembalian, masuk antrian (bukan halaman baru) |
 | Antrian | `04-antrian.png` | centang Selesai, Batal |
-| Tambah menu | `05-tambah-menu.png` | simpan menu baru, tanpa foto |
+| Tambah menu | `05-tambah-menu.png` | simpan menu baru, hapus menu, tanpa foto |
 | Keuangan | `06-keuangan.png`, `07-keuangan-drawer.png` | ringkasan, line chart, drawer Catat uang |
 | Terlaris | `08-terlaris.png` | top 3 per hari dan per bulan |
 

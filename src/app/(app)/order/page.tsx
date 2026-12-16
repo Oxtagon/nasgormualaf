@@ -2,27 +2,32 @@
 
 import { LogOut, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
+import { CurrentDateTime } from "@/components/current-date";
+import { PaymentDrawer } from "@/components/payment-drawer";
 import { Stepper } from "@/components/stepper";
 import { logout } from "@/lib/auth";
-import { formatRupiah, formatTanggal } from "@/lib/format";
-import { MOCK_MENUS } from "@/lib/mock";
+import { formatRupiah } from "@/lib/format";
+import { getMenus, getMenusServer, subscribeMenus } from "@/lib/menu-store";
 import type { OrderLine } from "@/lib/types";
 
 type Kategori = "semua" | "makanan" | "minuman";
 
 export default function OrderPage() {
   const router = useRouter();
+  const menus = useSyncExternalStore(subscribeMenus, getMenus, getMenusServer);
   const [cari, setCari] = useState("");
   const [kategori, setKategori] = useState<Kategori>("semua");
   const [keranjang, setKeranjang] = useState<Record<string, number>>({});
+  const [bayarBuka, setBayarBuka] = useState(false);
 
   const kata = cari.trim().toLowerCase();
-  const menu = MOCK_MENUS.filter((m) => m.isAvailable)
+  const menu = menus
+    .filter((m) => m.isAvailable)
     .filter((m) =>
       kategori === "semua"
         ? true
@@ -33,22 +38,23 @@ export default function OrderPage() {
     .filter((m) => m.name.toLowerCase().includes(kata));
 
   const jumlahItem = Object.values(keranjang).reduce((a, b) => a + b, 0);
-  const total = MOCK_MENUS.reduce(
+  const total = menus.reduce(
     (sum, m) => sum + (keranjang[m.id] ?? 0) * m.price,
     0,
   );
+  const lines: OrderLine[] = menus
+    .filter((m) => keranjang[m.id])
+    .map((m) => ({
+      menuId: m.id,
+      name: m.name,
+      price: m.price,
+      qty: keranjang[m.id],
+    }));
 
-  function keBayar() {
-    const lines: OrderLine[] = MOCK_MENUS.filter((m) => keranjang[m.id]).map(
-      (m) => ({
-        menuId: m.id,
-        name: m.name,
-        price: m.price,
-        qty: keranjang[m.id],
-      }),
-    );
-    sessionStorage.setItem("nasgor-cart", JSON.stringify(lines));
-    router.push("/bayar");
+  function selesaiBayar() {
+    setBayarBuka(false);
+    setKeranjang({});
+    router.push("/antrian");
   }
 
   return (
@@ -56,8 +62,8 @@ export default function OrderPage() {
       <AppHeader
         title="Order"
         right={
-          <div className="flex items-center gap-1">
-            <span className="text-lg font-bold">{formatTanggal(new Date())}</span>
+          <div className="flex items-center gap-2">
+            <CurrentDateTime />
             <button
               type="button"
               aria-label="Keluar"
@@ -99,10 +105,12 @@ export default function OrderPage() {
         </div>
 
         <div
-          className={`mt-2.5 space-y-2.5 ${jumlahItem > 0 ? "pb-28" : "pb-6"}`}
+          className={`mt-2.5 grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3 ${
+            jumlahItem > 0 ? "pb-28" : "pb-6"
+          }`}
         >
           {menu.length === 0 && (
-            <p className="py-16 text-center text-lg text-muted">
+            <p className="py-16 text-center text-lg text-muted md:col-span-2 lg:col-span-3">
               Menu tidak ditemukan
             </p>
           )}
@@ -133,7 +141,7 @@ export default function OrderPage() {
 
       {jumlahItem > 0 && (
         <div className="fixed inset-x-0 bottom-[84px] z-10">
-          <div className="mx-auto w-full max-w-[390px] px-6 pb-3">
+          <div className="mx-auto w-full max-w-[390px] px-6 pb-3 md:max-w-[720px] lg:max-w-[1040px]">
             <div className="flex h-[72px] items-center justify-between rounded-[24px] bg-ink pr-3 pl-5">
               <div>
                 <p className="text-xs text-cream/75">{jumlahItem} item</p>
@@ -141,13 +149,25 @@ export default function OrderPage() {
                   {formatRupiah(total)}
                 </p>
               </div>
-              <Button variant="orange" onClick={keBayar} className="w-[132px]">
+              <Button
+                variant="orange"
+                onClick={() => setBayarBuka(true)}
+                className="w-[132px]"
+              >
                 Bayar
               </Button>
             </div>
           </div>
         </div>
       )}
+
+      <PaymentDrawer
+        open={bayarBuka}
+        onClose={() => setBayarBuka(false)}
+        lines={lines}
+        total={total}
+        onPaid={selesaiBayar}
+      />
     </>
   );
 }
