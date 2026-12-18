@@ -3,7 +3,7 @@
 > Dokumen ini adalah sumber kebenaran untuk apa yang dibangun dan sudah sampai mana.
 > **Penanda:** `[x]` = selesai, `[ ]` = belum. Agent wajib mengubah `[ ]` jadi `[x]` setelah tugas selesai dan teruji, lalu menulis satu baris di bagian **Log Pengerjaan** paling bawah.
 
-**Status keseluruhan:** Fase 1 dari 9 selesai (kerangka UI dengan data tiruan, animasi GSAP, laporan PDF, sesi login aman di server) | Terakhir diperbarui: 2026-12-16
+**Status keseluruhan:** Fase 1 dari 9 selesai (kerangka UI dengan data tiruan, animasi GSAP, laporan PDF, sesi login aman di server). Fase 2 sedang berjalan: file migrasi, RLS, fungsi `create_order`, dan seed sudah dibuat serta lulus uji lokal; menunggu dijalankan di Supabase, akun admin dibuat, dan `.env` diisi | Terakhir diperbarui: 2026-12-18
 
 ---
 
@@ -302,3 +302,4 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 | 2026-12-16 | 1 | Animasi GSAP (transisi halaman, pil dock, reveal saat scroll, drawer), layar loading beruang setelah login, Cetak PDF laporan bulanan menggantikan Impor CSV, middleware dipindah ke proxy |
 | 2026-12-16 | 1 | Tombol kelola menu di header Order diberi lingkaran gelap dan border agar jelas terlihat sebagai tombol |
 | 2026-12-16 | 1 | Keamanan sesi: login diverifikasi di server dengan cookie HttpOnly bertanda tangan, rute terlindungi diarahkan ke /login termasuk tautan langsung/tab baru, logout menghapus sesi, password tidak lagi di localStorage (hash scrypt di server), batas percobaan login, header keamanan |
+| 2026-12-18 | 2 | File migrasi tabel, RLS khusus `authenticated`, fungsi `create_order` atomik, seed 6 menu, uji SQL `create_order`, dan klien Supabase (menolak kunci secret/service_role) dibuat; uji SQL, tsc, lint, dan build lulus; menunggu pemilik menjalankan SQL di SQL Editor Supabase, mengisi `.env` (URL + anon/publishable key), dan membuat akun admin pertama |
