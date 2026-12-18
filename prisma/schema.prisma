@@ -1,0 +1,81 @@
+// Skema database aplikasi kasir (Neon Postgres).
+// Prisma memakai file ini untuk membuat tipe TypeScript dan migrasi di prisma/migrations.
+// Aturan check dan fungsi create_order ditulis tangan di file migrasi.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Menu {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  category    String
+  price       Int
+  isAvailable Boolean     @default(true) @map("is_available")
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  orderItems  OrderItem[]
+
+  @@map("menu")
+}
+
+model Order {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderNo      Int         @map("order_no")
+  orderDate    DateTime    @default(dbgenerated("((now() AT TIME ZONE 'Asia/Jakarta')::date)")) @map("order_date") @db.Date
+  customerName String?     @map("customer_name")
+  status       String      @default("waiting")
+  total        Int         @default(0)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  doneAt       DateTime?   @map("done_at") @db.Timestamptz(6)
+  items        OrderItem[]
+  payment      Payment?
+  cashFlows    CashFlow[]
+
+  @@unique([orderDate, orderNo])
+  @@map("orders")
+}
+
+model OrderItem {
+  id      String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId String  @map("order_id") @db.Uuid
+  menuId  String? @map("menu_id") @db.Uuid
+  name    String
+  price   Int
+  qty     Int
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menu    Menu?   @relation(fields: [menuId], references: [id], onDelete: SetNull)
+
+  @@map("order_items")
+}
+
+model Payment {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId      String   @unique @map("order_id") @db.Uuid
+  method       String
+  amount       Int
+  cashReceived Int?     @map("cash_received")
+  changeAmount Int?     @map("change_amount")
+  paidAt       DateTime @default(now()) @map("paid_at") @db.Timestamptz(6)
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model CashFlow {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type      String
+  category  String
+  amount    Int
+  note      String?
+  entryDate DateTime @default(dbgenerated("((now() AT TIME ZONE 'Asia/Jakarta')::date)")) @map("entry_date") @db.Date
+  orderId   String?  @map("order_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  order     Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@map("cash_flow")
+}

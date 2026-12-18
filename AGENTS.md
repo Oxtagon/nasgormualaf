@@ -23,16 +23,17 @@ Kamu membangun **Aplikasi Kasir Nasgor Mualaf**: aplikasi web mobile-first untuk
 
 ## 3. Stack dan struktur
 
-React + Next.js (App Router) + TypeScript, Tailwind CSS, Supabase (Postgres + Auth), Recharts, PWA.
+React + Next.js (App Router) + TypeScript, Tailwind CSS, Neon (Postgres) + Prisma, Recharts, PWA. Login memakai sesi server sendiri.
 
 ```
 /design                 PNG acuan desain
-/supabase/migrations    file SQL berurutan (satu perubahan, satu file)
+/prisma                 skema, migrasi, dan uji SQL (tests/create_order_test.sql)
 /src
   /app                  rute layar (Login, Order, Antrian, Keuangan, Terlaris, Pengaturan)
   /components           komponen UI bersama (Button, Chip, Card, Drawer, TabBar)
-  /lib                  klien Supabase, format rupiah dan tanggal, tipe data
+  /lib                  klien Prisma (prisma.ts), format rupiah dan tanggal, tipe data
   /hooks                pengambilan data (useMenu, useOrders, useCashFlow, ...)
+prisma7.config.ts       konfigurasi Prisma CLI (migrasi)
 prd.md
 AGENTS.md
 ```
@@ -44,11 +45,12 @@ Aturan kode:
 - Tanggal memakai zona `Asia/Jakarta`.
 - Teks antarmuka berbahasa Indonesia, tetap persis seperti di desain.
 
-## 4. Aturan Supabase dan keamanan
+## 4. Aturan database dan keamanan
 
-- Skema hanya diubah lewat file migrasi di `/supabase/migrations`, bukan klik manual di dashboard.
-- **RLS wajib aktif** di semua tabel. Hanya `authenticated` yang boleh akses.
-- Kunci `anon` boleh ada di aplikasi web. Kunci `service_role` **tidak boleh** muncul di kode klien, repo, atau chat.
+- Skema diubah di `prisma/schema.prisma`, lalu buat migrasi baru di `/prisma/migrations` dengan `npx prisma migrate dev --name ...` (bukan klik manual di dashboard). Aturan check dan fungsi SQL ditulis di file migrasi.
+- Setelah mengubah skema, jalankan `npx prisma generate`. Folder `src/generated/prisma` dibuat otomatis dan tidak di-commit.
+- Tidak ada RLS: database hanya diakses dari server lewat Prisma (`src/lib/prisma.ts`). Jangan pernah mengimpor file itu dari komponen klien.
+- `DATABASE_URL` (pooled, untuk aplikasi) dan `DIRECT_URL` (langsung, untuk migrasi) adalah rahasia. Jangan beri awalan `NEXT_PUBLIC_`, jangan tempel di kode, repo, atau chat.
 - Simpan rahasia di `.env` (masuk `.gitignore`) dan sediakan `.env.example` tanpa nilai asli.
 - Membuat pesanan harus lewat fungsi database atomik `create_order` (order, item, pembayaran, dan catatan uang masuk sekaligus).
 - Jangan menghapus atau menimpa data tanpa konfirmasi pemilik.
@@ -83,7 +85,7 @@ Aturan kode:
 
 | Layar | File desain | Perilaku inti |
 |---|---|---|
-| Login | `01-login.png` | masuk lewat Supabase Auth |
+| Login | `01-login.png` | masuk lewat sesi server sendiri |
 | Order | `02-order.png` | cari menu, stepper, bar total, Bayar; tanggal + jam WIB di header; ikon menu membuka drawer kelola menu |
 | Pembayaran | `03-bayar.png` | drawer dari Order: ceklist QRIS atau Tunai (QR di luar aplikasi), masuk antrian (bukan halaman baru) |
 | Antrian | `04-antrian.png` | centang Selesai, Batal |
@@ -98,7 +100,7 @@ Data di desain (nama pembeli, harga, angka grafik) hanya contoh; jangan dimasukk
 
 - Berjalan tanpa galat di konsol dan lolos pengecekan tipe.
 - Tampilannya cocok dengan gambar di `/design` pada lebar 390 px.
-- Data tersimpan dan terbaca benar di Supabase.
+- Data tersimpan dan terbaca benar di Neon.
 - Ada keadaan memuat, kosong, dan galat yang ramah.
 - Ceklist `prd.md` dan Log sudah diperbarui.
 

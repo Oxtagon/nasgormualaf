@@ -2,7 +2,7 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-// shortcut: password admin masih disimpan sebagai hash di berkas server (.data/admin.json), pindah ke Supabase Auth di Fase 3
+// shortcut: password admin masih disimpan sebagai hash di berkas server (.data/admin.json), pindah ke auth terkelola bila perlu
 const BERKAS = path.join(process.cwd(), ".data", "admin.json");
 const USERNAME_BAWAAN = "admin";
 const PASSWORD_BAWAAN = "12345678";

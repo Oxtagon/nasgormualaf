@@ -5,7 +5,7 @@ Panduan untuk kamu (pemilik), bukan untuk agent. Setiap langkah punya **prompt s
 ## Sebelum mulai (30 menit)
 
 1. **Pilih alat vibe coding.** Contoh: Claude Code, Cursor, Lovable, Bolt, atau Replit. Semua langkah di bawah berlaku untuk alat apa pun yang bisa membaca file proyek. Alat yang jalan di komputer (Claude Code, Cursor) paling mudah untuk proyek berfase seperti ini.
-2. **Buat akun** (gratis untuk mulai): GitHub, Supabase, dan Vercel atau Netlify.
+2. **Buat akun** (gratis untuk mulai): GitHub, Neon, dan Vercel atau Netlify.
 3. **Siapkan folder proyek** dan taruh `prd.md` dan `agent.md` di akarnya.
 4. **Export desain ke gambar.** Di canvas desain, ekspor tiap layar sebagai PNG dan simpan ke folder `design/` dengan nama:
    `01-login.png`, `02-order.png`, `03-bayar.png`, `04-antrian.png`, `05-tambah-menu.png`, `06-keuangan.png`, `07-keuangan-drawer.png`, `08-terlaris.png`.
@@ -16,7 +16,7 @@ Panduan untuk kamu (pemilik), bukan untuk agent. Setiap langkah punya **prompt s
 
 - **Satu fase per sesi.** Jangan minta "buatkan semua".
 - Setelah tiap fase: coba di HP, lalu commit ke GitHub.
-- Jangan pernah menempelkan kunci rahasia (terutama `service_role` Supabase) ke chat atau kode.
+- Jangan pernah menempelkan kunci rahasia database (`DATABASE_URL`, `DIRECT_URL`) ke chat atau kode.
 - Kalau hasilnya salah, tempel pesan galatnya apa adanya dan tulis apa yang kamu lihat di layar.
 
 ## Langkah 0: Perkenalkan proyek ke agent
@@ -33,15 +33,15 @@ Cek: semua layar bisa dibuka lewat tab bawah dan tampilannya mirip desain di leb
 
 ## Langkah 2: Database dan akun admin (Fase 2)
 
-Di Supabase: buat project baru, salin **Project URL** dan **anon key** ke `.env` (bukan ke chat).
+Di Neon: buat project baru di https://neon.tech, buka menu **Connect**, lalu salin connection string ber-`-pooler` ke `DATABASE_URL` dan yang tanpa `-pooler` ke `DIRECT_URL` di `.env` (bukan ke chat).
 
-> Kerjakan **Fase 2**. Tulis migrasi SQL sesuai bagian 7 `prd.md` di `supabase/migrations`, aktifkan RLS, buat fungsi `create_order` yang atomik, dan data seed beberapa menu. Jelaskan langkah menjalankan migrasi dan membuat akun admin pertama dengan bahasa sederhana.
+> Kerjakan **Fase 2**. Tulis skema di `prisma/schema.prisma` dan migrasi awal Prisma berisi tabel, aturan check, fungsi `create_order` yang atomik, dan data seed beberapa menu. Jelaskan langkah menjalankan migrasi ke Neon dengan bahasa sederhana.
 
-Cek: tabel muncul di dashboard Supabase dan tabel `menu` berisi data seed.
+Cek: jalankan `npm run db:migrate`, lalu lihat di dashboard Neon tabel `menu` berisi data seed dan fungsi `create_order` ada.
 
 ## Langkah 3: Login (Fase 3)
 
-> Kerjakan **Fase 3**. Hubungkan layar Login ke Supabase Auth, tambahkan penjaga rute dan logout. Untuk kolom username, pakai opsi (b) di `prd.md` bagian 11 (username diubah jadi email internal), kecuali aku bilang lain.
+> Kerjakan **Fase 3**. Pastikan layar Login, ganti password, penjaga rute, dan logout memakai sesi server sendiri (tanpa layanan auth tambahan) dan sudah teruji.
 
 Cek: tanpa login tidak bisa membuka layar lain; setelah login dan muat ulang halaman, tetap masuk.
 
@@ -77,7 +77,7 @@ Jalankan daftar uji itu sendiri di HP, bukan hanya di komputer.
 
 ## Langkah 9: Rilis (Fase 9)
 
-> Kerjakan **Fase 9**. Bantu deploy ke Vercel (atau Netlify), isi variabel lingkungan, jadikan PWA, dan tulis panduan pakai satu halaman untuk admin. Ingatkan aku langkah backup database dan cek RLS terakhir.
+> Kerjakan **Fase 9**. Bantu deploy ke Vercel (atau Netlify), isi variabel lingkungan, jadikan PWA, dan tulis panduan pakai satu halaman untuk admin. Ingatkan aku langkah backup database Neon dan cek koneksi database hanya di server.
 
 Cek: buka alamat aplikasi di HP, pilih "Tambahkan ke layar utama", dan coba satu transaksi nyata kecil.
 

@@ -1,6 +1,6 @@
--- Uji otomatis fungsi create_order. Jalankan SELURUH file ini di Supabase SQL Editor.
+-- Uji otomatis fungsi create_order. Jalankan SELURUH file ini di SQL Editor Neon.
 -- Semua data uji dibatalkan di akhir (rollback), jadi database tidak kotor.
--- Bila tidak ada tulisan merah dan muncul "Success", semua uji lulus.
+-- Bila tidak ada tulisan merah dan muncul "Semua uji create_order lulus", semua uji lulus.
 
 begin;
 

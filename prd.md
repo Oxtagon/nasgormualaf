@@ -3,7 +3,7 @@
 > Dokumen ini adalah sumber kebenaran untuk apa yang dibangun dan sudah sampai mana.
 > **Penanda:** `[x]` = selesai, `[ ]` = belum. Agent wajib mengubah `[ ]` jadi `[x]` setelah tugas selesai dan teruji, lalu menulis satu baris di bagian **Log Pengerjaan** paling bawah.
 
-**Status keseluruhan:** Fase 0, 1, dan 2 dari 9 selesai (repo GitHub, akun Supabase & Vercel, kerangka UI dengan data tiruan, animasi GSAP, laporan PDF, sesi login aman di server, database Supabase: tabel, RLS, fungsi `create_order`, seed menu, akun admin). Berikutnya Fase 3: login memakai Supabase Auth | Terakhir diperbarui: 2026-12-18
+**Status keseluruhan:** Fase 0, 1, dan 2 dari 9 selesai (repo GitHub, akun Neon & Vercel, kerangka UI dengan data tiruan, animasi GSAP, laporan PDF, sesi login aman di server, database Neon + Prisma: skema, migrasi awal berisi tabel, aturan check, fungsi `create_order`, seed menu, dan uji SQL lulus; migrasi tinggal dijalankan ke Neon setelah `.env` diisi). Berikutnya Fase 3: login dan sesi memakai server sendiri | Terakhir diperbarui: 2026-12-18
 
 ---
 
@@ -46,7 +46,7 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 | Frontend | React + Next.js + TypeScript (App Router) |
 | Styling | Tailwind CSS |
 | Routing | Next.js App Router (menggantikan rencana awal Vite + React Router) |
-| Data & auth | Supabase (PostgreSQL + Auth) |
+| Data & auth | Neon (PostgreSQL) + Prisma; login memakai sesi server sendiri |
 | Grafik | Recharts (line chart) |
 | Hosting | Vercel atau Netlify |
 | Bentuk | PWA (bisa dipasang di layar utama HP) |
@@ -65,7 +65,7 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 
 ### 6.1 Login
 - [ ] Kolom "No. HP atau username" dan "Password", tombol Masuk, tautan "Lupa password?"
-- [ ] Login lewat Supabase Auth; gagal login menampilkan pesan jelas
+- [ ] Login lewat sesi server sendiri; gagal login menampilkan pesan jelas
 - [ ] Rute selain Login hanya bisa dibuka setelah login; sesi bertahan saat halaman dimuat ulang
 - [ ] Tombol keluar (logout) tersedia (letakkan di tempat yang wajar, desain belum menentukannya)
 
@@ -129,7 +129,7 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [ ] Tab Setelan berisi form "Ganti password": password sekarang dan password baru (minimal 8 karakter)
 - [ ] Password sekarang salah menampilkan pesan jelas; berhasil menampilkan pesan sukses
 - [ ] Tombol Keluar (logout)
-- [x] Password tidak disimpan di browser; sementara disimpan ter-hash (scrypt) di server aplikasi sampai pindah ke Supabase Auth di Fase 3
+- [x] Password tidak disimpan di browser; disimpan ter-hash (scrypt) di server aplikasi
 
 ### 6.10 Animasi dan layar loading (permintaan pemilik)
 - [x] Animasi GSAP: transisi antarhalaman, pil aktif dock bergeser, kartu muncul saat di-scroll, drawer naik/turun dengan latar buram
@@ -139,10 +139,12 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [x] Login diverifikasi di server; cookie sesi `HttpOnly`, `SameSite=Lax`, ditandatangani (`AUTH_SECRET`), dan tidak bisa dipalsukan dari browser
 - [x] Semua rute aplikasi hanya bisa dibuka setelah login; tautan langsung tanpa sesi dan tab baru diarahkan ke `/login`
 - [x] Menekan Keluar menghapus cookie sesi dan penanda tab; halaman terproteksi tidak di-cache sehingga tombol Kembali tidak membuka data
-- [x] Password tidak disimpan di browser; perubahan password disimpan ter-hash di server (sementara sampai Supabase Auth Fase 3)
+- [x] Password tidak disimpan di browser; perubahan password disimpan ter-hash (scrypt) di server
 - [x] Percobaan login dibatasi (5 kali gagal per 5 menit per IP) dan header keamanan dasar (CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy) dipasang
 
-## 7. Model data (PostgreSQL / Supabase)
+## 7. Model data (PostgreSQL / Neon lewat Prisma)
+
+Skema Prisma ada di `prisma/schema.prisma`; aturan check dan fungsi `create_order` ditulis di migrasi `prisma/migrations`. Bentuk tabel di bawah adalah acuan awalnya.
 
 ```sql
 create table menu (
@@ -209,7 +211,7 @@ order by qty desc
 limit 3;
 ```
 
-Keamanan: aktifkan **Row Level Security** di semua tabel; hanya pengguna `authenticated` (admin) yang boleh baca dan tulis.
+Keamanan: koneksi database hanya dipakai di server lewat Prisma. `DATABASE_URL` dan `DIRECT_URL` bersifat rahasia dan tidak boleh berawalan `NEXT_PUBLIC_`. Tidak ada akses langsung dari browser, jadi RLS tidak dipakai.
 
 ## 8. Aturan bisnis
 
@@ -224,8 +226,8 @@ Keamanan: aktifkan **Row Level Security** di semua tabel; hanya pengguna `authen
 
 ### Fase 0: Persiapan
 - [x] Desain layout selesai (canvas Nasgor Mualaf)
-- [x] Keputusan database: Supabase
-- [x] Buat repo GitHub, akun Supabase, akun Vercel/Netlify
+- [x] Keputusan database: Neon + Prisma (awalnya Supabase, diganti 2026-12-18)
+- [x] Buat repo GitHub, akun Neon, akun Vercel/Netlify
 - [x] Export artboard desain ke folder `/design`
 - [x] Taruh `prd.md` dan `agent.md` di akar repo
 
@@ -237,15 +239,16 @@ Keamanan: aktifkan **Row Level Security** di semua tabel; hanya pengguna `authen
 - [x] File `.env.example`, `.env` masuk `.gitignore`
 
 ### Fase 2: Database dan auth
-- [x] Buat tabel di bagian 7 lewat file migrasi di `/supabase/migrations`
-- [x] Aktifkan RLS dan kebijakan untuk admin
-- [x] Buat akun admin pertama
-- [x] Fungsi `create_order` (atomik) dan pengujiannya
+- [x] Pindah database dari Supabase ke Neon memakai Prisma: skema di `prisma/schema.prisma` dan migrasi awal di `prisma/migrations`
+- [x] Buat tabel di bagian 7, aturan check, fungsi `create_order` (atomik), dan seed menu dalam migrasi awal; uji SQL lulus
+- [x] Keamanan: koneksi database hanya di server (`DATABASE_URL` dan `DIRECT_URL` rahasia), tanpa RLS
+- [x] Buat akun admin pertama (login memakai sesi server sendiri)
 - [x] Data awal (seed): beberapa menu contoh
+- [ ] Jalankan migrasi awal ke database Neon (setelah `.env` diisi, jalankan `npm run db:migrate`)
 
 ### Fase 3: Login
-- [ ] Layar Login terhubung Supabase Auth
-- [ ] Ganti password memakai Supabase Auth (bukan lagi disimpan di browser)
+- [ ] Layar Login memakai sesi server sendiri (cookie HttpOnly bertanda tangan)
+- [ ] Ganti password memakai hash scrypt di server (bukan disimpan di browser)
 - [ ] Penjaga rute (guard) dan logout
 
 ### Fase 4: Menu dan Order
@@ -278,7 +281,7 @@ Keamanan: aktifkan **Row Level Security** di semua tabel; hanya pengguna `authen
 ### Fase 9: Rilis
 - [ ] Deploy ke Vercel/Netlify, isi variabel lingkungan
 - [ ] Jadikan PWA (ikon, manifest) dan pasang di HP admin
-- [ ] Aktifkan backup database dan periksa kebijakan RLS sekali lagi
+- [ ] Aktifkan backup database Neon dan periksa koneksi database hanya di server
 - [ ] Catat cara pemakaian singkat untuk admin
 
 ## 10. Definisi selesai (per tugas)
@@ -287,7 +290,6 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 
 ## 11. Keputusan terbuka
 
-- Login memakai "username": Supabase Auth bawaan memakai email. Pilihan: (a) ganti label jadi Email, atau (b) ubah username menjadi email internal seperti `nama@nasgormualaf.app`. Putuskan di Fase 3.
 - Edit menu: belum didesain; tambahkan setelah v1 bila perlu.
 
 ## 12. Log Pengerjaan
@@ -304,3 +306,4 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 | 2026-12-16 | 1 | Keamanan sesi: login diverifikasi di server dengan cookie HttpOnly bertanda tangan, rute terlindungi diarahkan ke /login termasuk tautan langsung/tab baru, logout menghapus sesi, password tidak lagi di localStorage (hash scrypt di server), batas percobaan login, header keamanan |
 | 2026-12-18 | 2 | File migrasi tabel, RLS khusus `authenticated`, fungsi `create_order` atomik, seed 6 menu, uji SQL `create_order`, dan klien Supabase (menolak kunci secret/service_role) dibuat; uji SQL, tsc, lint, dan build lulus |
 | 2026-12-18 | 2 | Migrasi dijalankan di Supabase (5 tabel ada, anon ditolak, fungsi `create_order` ada), `.env` diisi Project URL + anon key (URL dirapikan dari `/rest/v1`), akun admin pertama dan akun Vercel dibuat; Fase 2 selesai |
+| 2026-12-18 | 2 | Database dipindah dari Supabase ke Neon memakai Prisma 7: skema `prisma/schema.prisma`, migrasi awal (tabel + check + `create_order` + seed), klien `@prisma/adapter-neon`, `.env.example` diisi `DATABASE_URL`/`DIRECT_URL`; RLS dan paket Supabase dihapus. Uji SQL `create_order` lulus di Postgres (PGlite), `prisma validate`, `generate`, `tsc`, lint, build lulus. Migrasi ke Neon belum dijalankan karena koneksi Neon belum diisi di `.env` |
