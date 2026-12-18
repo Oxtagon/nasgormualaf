@@ -105,9 +105,12 @@ export function AntrianClient({ orders }: Props) {
                     strokeWidth={2.5}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-lg font-bold">
-                      #{o.orderNo} {o.customerName}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <p className="text-lg leading-tight font-bold">
+                        #{o.orderNo} {o.customerName}
+                      </p>
+                      <PaymentBadge method={o.method} kecil />
+                    </div>
                     <p className="text-base text-muted">{ringkas(o)}</p>
                   </div>
                   <Button

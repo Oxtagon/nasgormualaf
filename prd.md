@@ -93,6 +93,7 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 - [x] Badge jumlah "N menunggu" di header
 - [x] Kartu menunggu (urut terlama dulu): nomor, nama, daftar item, total, label Lunas QRIS/Tunai, tombol **Selesai**
 - [x] Centang Selesai memindahkan ke bagian "Selesai (N)" dan mengisi `done_at`
+- [x] Kartu pesanan selesai menampilkan label Lunas QRIS/Tunai setelah nama
 - [x] Tombol Batal di bagian Selesai mengembalikan ke menunggu
 - [ ] Data tersinkron realtime bila dibuka di lebih dari satu perangkat (opsional, nilai tambah)
 
@@ -308,3 +309,4 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 | 2026-12-18 | 2 | Migrasi dijalankan di Supabase (5 tabel ada, anon ditolak, fungsi `create_order` ada), `.env` diisi Project URL + anon key (URL dirapikan dari `/rest/v1`), akun admin pertama dan akun Vercel dibuat; Fase 2 selesai |
 | 2026-12-18 | 2 | Database dipindah dari Supabase ke Neon memakai Prisma 7: skema `prisma/schema.prisma`, migrasi awal (tabel + check + `create_order` + seed), klien `@prisma/adapter-neon`, `.env.example` diisi `DATABASE_URL`/`DIRECT_URL`; RLS dan paket Supabase dihapus. Uji SQL `create_order` lulus di Postgres lokal (PGlite), `prisma validate`, `generate`, `tsc`, lint, build lulus. `.env` diisi koneksi Neon lalu `npm run db:migrate` dijalankan: migrasi selesai, 6 menu seed ada, fungsi `create_order` ada, uji SQL `create_order` lulus di Neon |
 | 2026-12-18 | 4-7 | Data tiruan (`src/lib/mock.ts`, `menu-store.ts`) dihapus; menu seed dikosongkan lewat migrasi `20261218130000_kosongkan_menu`. Order, kelola menu, Pembayaran (`create_order`), Antrian (Selesai/Batal), Keuangan (ringkasan, grafik 7/30 hari, catat uang), dan Terlaris kini membaca/menulis langsung ke Neon lewat Prisma + Server Actions; ditambah keadaan memuat dan galat. Uji alur nyata 390 px: login, tambah menu, bayar tunai, antrian Selesai/Batal, catat uang masuk/keluar, saldo, top 3 per hari/bulan lulus; `tsc`, lint, build lulus |
+| 2026-12-18 | 4-7 | Kartu pesanan Selesai di Antrian menampilkan label Lunas Tunai/QRIS setelah nama; seluruh data di database (menu, order, item, pembayaran, kas) direset kosong atas permintaan pemilik. Uji tampilan 390 px (label Tunai dan QRIS sebaris dengan nama) dan semua layar kosong tanpa galat |
