@@ -1,19 +1,13 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { hapusMenu, tambahMenu } from "@/app/(app)/order/actions";
 import { Button } from "@/components/button";
 import { Chip } from "@/components/chip";
 import { Drawer } from "@/components/drawer";
 import { Field, Input } from "@/components/form";
 import { formatRupiah } from "@/lib/format";
-import {
-  getMenus,
-  getMenusServer,
-  hapusMenu,
-  subscribeMenus,
-  tambahMenu,
-} from "@/lib/menu-store";
 import type { Category, MenuItem } from "@/lib/types";
 
 const KATEGORI: { value: Category; label: string }[] = [
@@ -31,45 +25,79 @@ function labelKategori(category: Category) {
 type Props = {
   open: boolean;
   onClose: () => void;
+  menus: MenuItem[];
 };
 
-export function MenuDrawer({ open, onClose }: Props) {
-  const menus = useSyncExternalStore(subscribeMenus, getMenus, getMenusServer);
+export function MenuDrawer({ open, onClose, menus }: Props) {
   const [nama, setNama] = useState("");
   const [kategori, setKategori] = useState<Category>("nasi");
   const [harga, setHarga] = useState("");
   const [tersedia, setTersedia] = useState(true);
   const [pesan, setPesan] = useState("");
   const [galat, setGalat] = useState("");
+  const [sibuk, setSibuk] = useState(false);
 
-  function simpan(e: FormEvent<HTMLFormElement>) {
+  async function simpan(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!nama.trim()) {
+    if (sibuk) return;
+    const namaBersih = nama.trim();
+    if (!namaBersih) {
       setGalat("Nama menu wajib diisi.");
       setPesan("");
       return;
     }
-    const baru: MenuItem = {
-      id: `m-${Date.now()}`,
-      name: nama.trim(),
-      category: kategori,
-      price: Number(harga || 0),
-      isAvailable: tersedia,
-    };
-    tambahMenu(baru);
+    const hargaAngka = Number(harga || 0);
+    if (!Number.isInteger(hargaAngka) || hargaAngka < 0) {
+      setGalat("Harga harus angka bulat 0 atau lebih.");
+      setPesan("");
+      return;
+    }
+
+    setSibuk(true);
     setGalat("");
-    setPesan(`Menu "${baru.name}" ditambahkan (sementara, belum ke database).`);
-    setNama("");
-    setKategori("nasi");
-    setHarga("");
-    setTersedia(true);
+    setPesan("");
+    try {
+      const hasil = await tambahMenu({
+        name: namaBersih,
+        category: kategori,
+        price: hargaAngka,
+        isAvailable: tersedia,
+      });
+      if (!hasil.ok) {
+        setGalat(hasil.galat);
+        return;
+      }
+      setPesan(`Menu "${namaBersih}" ditambahkan.`);
+      setNama("");
+      setKategori("nasi");
+      setHarga("");
+      setTersedia(true);
+    } catch {
+      setGalat("Tidak dapat terhubung ke server. Coba lagi.");
+    } finally {
+      setSibuk(false);
+    }
   }
 
-  function hapus(menu: MenuItem) {
+  async function hapus(menu: MenuItem) {
+    if (sibuk) return;
     if (!window.confirm(`Hapus menu "${menu.name}"?`)) return;
-    hapusMenu(menu.id);
+
+    setSibuk(true);
     setGalat("");
-    setPesan(`Menu "${menu.name}" dihapus.`);
+    setPesan("");
+    try {
+      const hasil = await hapusMenu(menu.id);
+      if (!hasil.ok) {
+        setGalat(hasil.galat);
+        return;
+      }
+      setPesan(`Menu "${menu.name}" dihapus.`);
+    } catch {
+      setGalat("Tidak dapat terhubung ke server. Coba lagi.");
+    } finally {
+      setSibuk(false);
+    }
   }
 
   return (
@@ -123,8 +151,13 @@ export function MenuDrawer({ open, onClose }: Props) {
           />
         </label>
 
-        <Button type="submit" size="lg" className="mt-4 w-full">
-          Simpan menu
+        <Button
+          type="submit"
+          size="lg"
+          disabled={sibuk}
+          className="mt-4 w-full"
+        >
+          {sibuk ? "Menyimpan..." : "Simpan menu"}
         </Button>
 
         {galat && (
@@ -143,8 +176,7 @@ export function MenuDrawer({ open, onClose }: Props) {
         Daftar menu ({menus.length})
       </h2>
       <p className="mt-1 text-sm text-muted">
-        Hapus menu yang sudah tidak dijual. Perubahan masih sementara, belum
-        masuk database.
+        Hapus menu yang sudah tidak dijual.
       </p>
 
       <div className="mt-3 space-y-2">
@@ -167,8 +199,9 @@ export function MenuDrawer({ open, onClose }: Props) {
             <button
               type="button"
               aria-label={`Hapus ${m.name}`}
+              disabled={sibuk}
               onClick={() => hapus(m)}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full text-out hover:bg-out/10 active:bg-out/10"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full text-out hover:bg-out/10 active:bg-out/10 disabled:opacity-50"
             >
               <Trash2 className="size-5" strokeWidth={2.5} />
             </button>

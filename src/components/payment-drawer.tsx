@@ -1,50 +1,78 @@
 "use client";
 
 import { useState } from "react";
+import { buatPesanan } from "@/app/(app)/order/actions";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Drawer } from "@/components/drawer";
 import { Field, Input } from "@/components/form";
 import { formatRupiah } from "@/lib/format";
-import { MOCK_ORDERS } from "@/lib/mock";
 import type { OrderLine, PaymentMethod } from "@/lib/types";
-
-const NOMOR_BERIKUT = Math.max(...MOCK_ORDERS.map((o) => o.orderNo)) + 1;
 
 type Props = {
   open: boolean;
   onClose: () => void;
   lines: OrderLine[];
   total: number;
+  nextOrderNo: number;
   onPaid: () => void;
 };
 
-export function PaymentDrawer({ open, onClose, lines, total, onPaid }: Props) {
+export function PaymentDrawer({
+  open,
+  onClose,
+  lines,
+  total,
+  nextOrderNo,
+  onPaid,
+}: Props) {
   const [nama, setNama] = useState("");
   const [metode, setMetode] = useState<PaymentMethod>("qris");
+  const [galat, setGalat] = useState("");
+  const [menyimpan, setMenyimpan] = useState(false);
 
   const jumlahItem = lines.reduce((sum, l) => sum + l.qty, 0);
 
   function reset() {
     setNama("");
     setMetode("qris");
+    setGalat("");
   }
 
   function tutup() {
+    if (menyimpan) return;
     reset();
     onClose();
   }
 
-  function bayar() {
-    reset();
-    onPaid();
+  async function bayar() {
+    if (menyimpan) return;
+    setMenyimpan(true);
+    setGalat("");
+    try {
+      const hasil = await buatPesanan({
+        nama,
+        metode,
+        items: lines.map((l) => ({ menuId: l.menuId, qty: l.qty })),
+      });
+      if (!hasil.ok) {
+        setGalat(hasil.galat);
+        return;
+      }
+      reset();
+      onPaid();
+    } catch {
+      setGalat("Tidak dapat terhubung ke server. Coba lagi.");
+    } finally {
+      setMenyimpan(false);
+    }
   }
 
   return (
     <Drawer open={open} title="Pembayaran" onClose={tutup}>
       <Card className="p-4">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-lg font-extrabold">Pesanan #{NOMOR_BERIKUT}</p>
+          <p className="text-lg font-extrabold">Pesanan #{nextOrderNo}</p>
           <p className="text-sm text-muted">{jumlahItem} item</p>
         </div>
         <div className="mt-1 space-y-0.5">
@@ -112,14 +140,20 @@ export function PaymentDrawer({ open, onClose, lines, total, onPaid }: Props) {
           : "Pastikan uang tunai sudah diterima."}
       </p>
 
+      {galat && (
+        <p role="alert" className="mt-4 text-[15px] font-bold text-out">
+          {galat}
+        </p>
+      )}
+
       <Button
         type="button"
         size="lg"
-        disabled={lines.length === 0}
+        disabled={lines.length === 0 || menyimpan}
         onClick={bayar}
         className="mt-5 w-full"
       >
-        Sudah dibayar, masuk antrian
+        {menyimpan ? "Menyimpan..." : "Sudah dibayar, masuk antrian"}
       </Button>
     </Drawer>
   );

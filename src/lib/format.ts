@@ -80,6 +80,14 @@ export function formatTanggalInput(date: Date) {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
+export function geserTanggal(iso: string, selisihHari: number) {
+  const [tahun, bulan, hari] = iso.split("-").map(Number);
+  if (!tahun || !bulan || !hari) return iso;
+  return new Date(Date.UTC(tahun, bulan - 1, hari + selisihHari))
+    .toISOString()
+    .slice(0, 10);
+}
+
 const tanggalTeks = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
   month: "short",

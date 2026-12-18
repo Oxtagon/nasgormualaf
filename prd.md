@@ -3,7 +3,7 @@
 > Dokumen ini adalah sumber kebenaran untuk apa yang dibangun dan sudah sampai mana.
 > **Penanda:** `[x]` = selesai, `[ ]` = belum. Agent wajib mengubah `[ ]` jadi `[x]` setelah tugas selesai dan teruji, lalu menulis satu baris di bagian **Log Pengerjaan** paling bawah.
 
-**Status keseluruhan:** Fase 0, 1, dan 2 dari 9 selesai (repo GitHub, akun Neon & Vercel, kerangka UI dengan data tiruan, animasi GSAP, laporan PDF, sesi login aman di server, database Neon + Prisma: skema, migrasi awal berisi tabel, aturan check, fungsi `create_order`, seed menu, dan uji SQL lulus; migrasi sudah dijalankan ke Neon). Berikutnya Fase 3: login dan sesi memakai server sendiri | Terakhir diperbarui: 2026-12-18
+**Status keseluruhan:** Fase 0 sampai 7 dari 9 selesai (repo GitHub, akun Neon & Vercel, kerangka UI, animasi GSAP, laporan PDF, sesi login aman di server, database Neon + Prisma, dan semua layar Order, Menu, Pembayaran, Antrian, Keuangan, Terlaris memakai database langsung tanpa data tiruan; menu seed sudah dikosongkan lewat migrasi). Berikutnya Fase 8: poles dan uji | Terakhir diperbarui: 2026-12-18
 
 ---
 
@@ -64,71 +64,71 @@ Aplikasi web mobile-first (PWA) untuk **satu admin** warung Nasgor Mualaf. Admin
 ## 6. Kebutuhan per layar
 
 ### 6.1 Login
-- [ ] Kolom "No. HP atau username" dan "Password", tombol Masuk, tautan "Lupa password?"
-- [ ] Login lewat sesi server sendiri; gagal login menampilkan pesan jelas
-- [ ] Rute selain Login hanya bisa dibuka setelah login; sesi bertahan saat halaman dimuat ulang
-- [ ] Tombol keluar (logout) tersedia (letakkan di tempat yang wajar, desain belum menentukannya)
+- [x] Kolom "No. HP atau username" dan "Password", tombol Masuk, tautan "Lupa password?"
+- [x] Login lewat sesi server sendiri; gagal login menampilkan pesan jelas
+- [x] Rute selain Login hanya bisa dibuka setelah login; sesi bertahan saat halaman dimuat ulang
+- [x] Tombol keluar (logout) tersedia (letakkan di tempat yang wajar, desain belum menentukannya)
 
 ### 6.2 Order
-- [ ] Tanggal dan jam sekarang (WIB) di kanan atas header, diperbarui tiap menit
-- [ ] Search bar "Cari menu", daftar tersaring saat mengetik; kosong menampilkan "Menu tidak ditemukan"
-- [ ] Chip kategori: Semua, Makanan, Minuman (Makanan = nasi, mie, kwetiau, tambahan)
-- [ ] Baris menu: inisial, nama, harga, stepper `-` jumlah `+`
-- [ ] Hanya menu `is_available = true` yang tampil
-- [ ] Bar total di bawah (jumlah item, total, tombol Bayar), muncul bila ada item
-- [ ] Ikon menu di kanan atas header membuka drawer kelola menu (tambah/hapus)
-- [ ] Tombol Bayar membuka **drawer Pembayaran** (latar buram), bukan halaman baru
-- [ ] Layout menyesuaikan HP (1 kolom), tablet (2 kolom), laptop (3 kolom)
+- [x] Tanggal dan jam sekarang (WIB) di kanan atas header, diperbarui tiap menit
+- [x] Search bar "Cari menu", daftar tersaring saat mengetik; kosong menampilkan "Menu tidak ditemukan"
+- [x] Chip kategori: Semua, Makanan, Minuman (Makanan = nasi, mie, kwetiau, tambahan)
+- [x] Baris menu: inisial, nama, harga, stepper `-` jumlah `+`
+- [x] Hanya menu `is_available = true` yang tampil
+- [x] Bar total di bawah (jumlah item, total, tombol Bayar), muncul bila ada item
+- [x] Ikon menu di kanan atas header membuka drawer kelola menu (tambah/hapus)
+- [x] Tombol Bayar membuka **drawer Pembayaran** (latar buram), bukan halaman baru
+- [x] Layout menyesuaikan HP (1 kolom), tablet (2 kolom), laptop (3 kolom)
 
 ### 6.3 Pembayaran (drawer di Order)
-- [ ] Drawer dari bawah dengan latar buram, bisa ditutup lewat X atau ketuk area buram
-- [ ] Ringkasan pesanan dan total
-- [ ] Kolom "Nama pemesan" (contoh: Budi atau Meja 3)
-- [ ] Ceklist metode: QRIS atau Tunai (hanya satu yang aktif)
-- [ ] Gambar QR tidak ditampilkan di aplikasi; QRIS ditaruh di luar (cetak/tempel di meja). Aplikasi hanya mencatat metodenya
-- [ ] Tidak menghitung kembalian; admin memastikan uang tunai sudah diterima
-- [ ] Tombol "Sudah dibayar, masuk antrian" menyimpan pesanan dan pembayaran dalam satu transaksi, lalu membuka Antrian
+- [x] Drawer dari bawah dengan latar buram, bisa ditutup lewat X atau ketuk area buram
+- [x] Ringkasan pesanan dan total
+- [x] Kolom "Nama pemesan" (contoh: Budi atau Meja 3)
+- [x] Ceklist metode: QRIS atau Tunai (hanya satu yang aktif)
+- [x] Gambar QR tidak ditampilkan di aplikasi; QRIS ditaruh di luar (cetak/tempel di meja). Aplikasi hanya mencatat metodenya
+- [x] Tidak menghitung kembalian; admin memastikan uang tunai sudah diterima
+- [x] Tombol "Sudah dibayar, masuk antrian" menyimpan pesanan dan pembayaran dalam satu transaksi, lalu membuka Antrian
 
 ### 6.4 Antrian
-- [ ] Badge jumlah "N menunggu" di header
-- [ ] Kartu menunggu (urut terlama dulu): nomor, nama, daftar item, total, label Lunas QRIS/Tunai, tombol **Selesai**
-- [ ] Centang Selesai memindahkan ke bagian "Selesai (N)" dan mengisi `done_at`
-- [ ] Tombol Batal di bagian Selesai mengembalikan ke menunggu
+- [x] Badge jumlah "N menunggu" di header
+- [x] Kartu menunggu (urut terlama dulu): nomor, nama, daftar item, total, label Lunas QRIS/Tunai, tombol **Selesai**
+- [x] Centang Selesai memindahkan ke bagian "Selesai (N)" dan mengisi `done_at`
+- [x] Tombol Batal di bagian Selesai mengembalikan ke menunggu
 - [ ] Data tersinkron realtime bila dibuka di lebih dari satu perangkat (opsional, nilai tambah)
 
 ### 6.5 Kelola menu (drawer dari Order)
-- [ ] Ikon menu di header Order membuka drawer "Menu" (bukan halaman/tab terpisah)
-- [ ] Form: nama menu, kategori (Nasi, Mie, Kwetiau, Minuman, Tambahan), harga, sakelar "Tersedia hari ini"
-- [ ] Validasi: nama wajib, harga angka >= 0
-- [ ] Simpan menu, menu baru langsung muncul di Order
-- [ ] Daftar menu di bawah form dengan tombol hapus per menu (minta konfirmasi dulu)
-- [ ] Menu yang dihapus langsung hilang dari Order
-- [ ] Tidak ada upload foto
+- [x] Ikon menu di header Order membuka drawer "Menu" (bukan halaman/tab terpisah)
+- [x] Form: nama menu, kategori (Nasi, Mie, Kwetiau, Minuman, Tambahan), harga, sakelar "Tersedia hari ini"
+- [x] Validasi: nama wajib, harga angka >= 0
+- [x] Simpan menu, menu baru langsung muncul di Order
+- [x] Daftar menu di bawah form dengan tombol hapus per menu (minta konfirmasi dulu)
+- [x] Menu yang dihapus langsung hilang dari Order
+- [x] Tidak ada upload foto
 
 ### 6.6 Keuangan
-- [ ] Kartu saldo, uang masuk, uang keluar (rentang minggu ini)
-- [ ] **Line chart** dua garis: Masuk (biru, garis solid) dan Keluar (oranye tua, putus-putus), pilihan 7 hari dan 30 hari
-- [ ] Daftar transaksi terbaru (+ biru untuk masuk, - merah untuk keluar)
-- [ ] Tombol "+ Catat uang" membuka **drawer dari bawah dengan latar buram** (bukan halaman baru)
-- [ ] Drawer: pilih Uang masuk/keluar, nominal, kategori (masuk: Penjualan, Lainnya; keluar: Bahan, Gas, Gaji, Lainnya), tanggal, catatan, Simpan; tutup lewat X, ketuk area buram, atau Simpan
-- [ ] Pembayaran order otomatis membuat baris uang masuk kategori Penjualan
+- [x] Kartu saldo, uang masuk, uang keluar (rentang minggu ini)
+- [x] **Line chart** dua garis: Masuk (biru, garis solid) dan Keluar (oranye tua, putus-putus), pilihan 7 hari dan 30 hari
+- [x] Daftar transaksi terbaru (+ biru untuk masuk, - merah untuk keluar)
+- [x] Tombol "+ Catat uang" membuka **drawer dari bawah dengan latar buram** (bukan halaman baru)
+- [x] Drawer: pilih Uang masuk/keluar, nominal, kategori (masuk: Penjualan, Lainnya; keluar: Bahan, Gas, Gaji, Lainnya), tanggal, catatan, Simpan; tutup lewat X, ketuk area buram, atau Simpan
+- [x] Pembayaran order otomatis membuat baris uang masuk kategori Penjualan
 - [x] Tombol "Cetak PDF" di daftar transaksi: pilih bulan laporan lalu cetak/simpan PDF berisi uang masuk, uang keluar, saldo, dan rincian transaksi bulan itu (menggantikan Impor CSV)
 
 ### 6.7 Terlaris
-- [ ] Sakelar **Per hari / Per bulan**
-- [ ] Per hari: deretan tanggal untuk dipilih; per bulan: deretan bulan
-- [ ] Ringkasan: jumlah pesanan selesai dan total penjualan untuk periode terpilih
-- [ ] Top 3 menu dengan peringkat, jumlah porsi, dan batang perbandingan
-- [ ] Hanya menghitung pesanan berstatus `done`
+- [x] Sakelar **Per hari / Per bulan**
+- [x] Per hari: deretan tanggal untuk dipilih; per bulan: deretan bulan
+- [x] Ringkasan: jumlah pesanan selesai dan total penjualan untuk periode terpilih
+- [x] Top 3 menu dengan peringkat, jumlah porsi, dan batang perbandingan
+- [x] Hanya menghitung pesanan berstatus `done`
 
 ### 6.8 Navigasi
-- [ ] Tab bawah 5 item: Order, Antrian, Uang, Terlaris, Setelan (tab aktif berlatar oranye)
-- [ ] Layout menyesuaikan lebar layar: HP (390 px), tablet (720 px), laptop (1040 px)
+- [x] Tab bawah 5 item: Order, Antrian, Uang, Terlaris, Setelan (tab aktif berlatar oranye)
+- [x] Layout menyesuaikan lebar layar: HP (390 px), tablet (720 px), laptop (1040 px)
 
 ### 6.9 Pengaturan
-- [ ] Tab Setelan berisi form "Ganti password": password sekarang dan password baru (minimal 8 karakter)
-- [ ] Password sekarang salah menampilkan pesan jelas; berhasil menampilkan pesan sukses
-- [ ] Tombol Keluar (logout)
+- [x] Tab Setelan berisi form "Ganti password": password sekarang dan password baru (minimal 8 karakter)
+- [x] Password sekarang salah menampilkan pesan jelas; berhasil menampilkan pesan sukses
+- [x] Tombol Keluar (logout)
 - [x] Password tidak disimpan di browser; disimpan ter-hash (scrypt) di server aplikasi
 
 ### 6.10 Animasi dan layar loading (permintaan pemilik)
@@ -243,34 +243,34 @@ Keamanan: koneksi database hanya dipakai di server lewat Prisma. `DATABASE_URL` 
 - [x] Buat tabel di bagian 7, aturan check, fungsi `create_order` (atomik), dan seed menu dalam migrasi awal; uji SQL lulus
 - [x] Keamanan: koneksi database hanya di server (`DATABASE_URL` dan `DIRECT_URL` rahasia), tanpa RLS
 - [x] Buat akun admin pertama (login memakai sesi server sendiri)
-- [x] Data awal (seed): beberapa menu contoh
+- [x] Data awal (seed): beberapa menu contoh (kemudian dikosongkan lewat migrasi `20261218130000_kosongkan_menu`)
 - [x] Jalankan migrasi awal ke database Neon (6 menu seed ada, fungsi `create_order` ada, uji SQL lulus)
 
 ### Fase 3: Login
-- [ ] Layar Login memakai sesi server sendiri (cookie HttpOnly bertanda tangan)
-- [ ] Ganti password memakai hash scrypt di server (bukan disimpan di browser)
-- [ ] Penjaga rute (guard) dan logout
+- [x] Layar Login memakai sesi server sendiri (cookie HttpOnly bertanda tangan)
+- [x] Ganti password memakai hash scrypt di server (bukan disimpan di browser)
+- [x] Penjaga rute (guard) dan logout
 
 ### Fase 4: Menu dan Order
-- [ ] Tambah dan hapus menu (drawer di Order) tersimpan ke database
-- [ ] Order membaca menu dari database, search bar, stepper, bar total
-- [ ] Keranjang terbawa ke drawer Pembayaran
+- [x] Tambah dan hapus menu (drawer di Order) tersimpan ke database
+- [x] Order membaca menu dari database, search bar, stepper, bar total
+- [x] Keranjang terbawa ke drawer Pembayaran
 
 ### Fase 5: Bayar dan Antrian
-- [ ] Drawer Pembayaran (QRIS dan Tunai) memanggil `create_order`
-- [ ] Antrian membaca pesanan, centang Selesai dan Batal
+- [x] Drawer Pembayaran (QRIS dan Tunai) memanggil `create_order`
+- [x] Antrian membaca pesanan, centang Selesai dan Batal
 - [ ] (Opsional) Sinkron realtime antrian
 
 ### Fase 6: Keuangan
-- [ ] Ringkasan saldo, masuk, keluar dari database
-- [ ] Line chart 7 hari dan 30 hari
-- [ ] Daftar transaksi terbaru
-- [ ] Drawer Catat uang menyimpan ke `cash_flow`
+- [x] Ringkasan saldo, masuk, keluar dari database
+- [x] Line chart 7 hari dan 30 hari
+- [x] Daftar transaksi terbaru
+- [x] Drawer Catat uang menyimpan ke `cash_flow`
 
 ### Fase 7: Terlaris
-- [ ] Top 3 per hari
-- [ ] Top 3 per bulan
-- [ ] Ringkasan pesanan dan penjualan periode
+- [x] Top 3 per hari
+- [x] Top 3 per bulan
+- [x] Ringkasan pesanan dan penjualan periode
 
 ### Fase 8: Poles dan uji
 - [ ] Cocokkan tampilan dengan `/design` di layar 390 px
@@ -307,3 +307,4 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 | 2026-12-18 | 2 | File migrasi tabel, RLS khusus `authenticated`, fungsi `create_order` atomik, seed 6 menu, uji SQL `create_order`, dan klien Supabase (menolak kunci secret/service_role) dibuat; uji SQL, tsc, lint, dan build lulus |
 | 2026-12-18 | 2 | Migrasi dijalankan di Supabase (5 tabel ada, anon ditolak, fungsi `create_order` ada), `.env` diisi Project URL + anon key (URL dirapikan dari `/rest/v1`), akun admin pertama dan akun Vercel dibuat; Fase 2 selesai |
 | 2026-12-18 | 2 | Database dipindah dari Supabase ke Neon memakai Prisma 7: skema `prisma/schema.prisma`, migrasi awal (tabel + check + `create_order` + seed), klien `@prisma/adapter-neon`, `.env.example` diisi `DATABASE_URL`/`DIRECT_URL`; RLS dan paket Supabase dihapus. Uji SQL `create_order` lulus di Postgres lokal (PGlite), `prisma validate`, `generate`, `tsc`, lint, build lulus. `.env` diisi koneksi Neon lalu `npm run db:migrate` dijalankan: migrasi selesai, 6 menu seed ada, fungsi `create_order` ada, uji SQL `create_order` lulus di Neon |
+| 2026-12-18 | 4-7 | Data tiruan (`src/lib/mock.ts`, `menu-store.ts`) dihapus; menu seed dikosongkan lewat migrasi `20261218130000_kosongkan_menu`. Order, kelola menu, Pembayaran (`create_order`), Antrian (Selesai/Batal), Keuangan (ringkasan, grafik 7/30 hari, catat uang), dan Terlaris kini membaca/menulis langsung ke Neon lewat Prisma + Server Actions; ditambah keadaan memuat dan galat. Uji alur nyata 390 px: login, tambah menu, bayar tunai, antrian Selesai/Batal, catat uang masuk/keluar, saldo, top 3 per hari/bulan lulus; `tsc`, lint, build lulus |

@@ -31,8 +31,8 @@ export function CashChart({ data, interval }: Props) {
             tickMargin={8}
           />
           <YAxis
-            domain={[0, 800]}
-            ticks={[0, 200, 400, 600, 800]}
+            domain={[0, "auto"]}
+            allowDecimals={false}
             tickLine={false}
             axisLine={false}
             width={44}

@@ -35,3 +35,21 @@ export type CashEntry = {
   note: string;
   date: string;
 };
+
+export type HasilAksi = { ok: true } | { ok: false; galat: string };
+
+export type HasilBuatPesanan =
+  | { ok: true; orderNo: number }
+  | { ok: false; galat: string };
+
+export type RingkasanTerlaris = {
+  pesanan: number;
+  penjualan: number;
+  top: { name: string; qty: number }[];
+};
+
+export type GrafikKas = {
+  label: string;
+  masuk: number;
+  keluar: number;
+};
