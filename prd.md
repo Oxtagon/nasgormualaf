@@ -3,7 +3,7 @@
 > Dokumen ini adalah sumber kebenaran untuk apa yang dibangun dan sudah sampai mana.
 > **Penanda:** `[x]` = selesai, `[ ]` = belum. Agent wajib mengubah `[ ]` jadi `[x]` setelah tugas selesai dan teruji, lalu menulis satu baris di bagian **Log Pengerjaan** paling bawah.
 
-**Status keseluruhan:** Fase 0, 1, dan 2 dari 9 selesai (repo GitHub, akun Neon & Vercel, kerangka UI dengan data tiruan, animasi GSAP, laporan PDF, sesi login aman di server, database Neon + Prisma: skema, migrasi awal berisi tabel, aturan check, fungsi `create_order`, seed menu, dan uji SQL lulus; migrasi tinggal dijalankan ke Neon setelah `.env` diisi). Berikutnya Fase 3: login dan sesi memakai server sendiri | Terakhir diperbarui: 2026-12-18
+**Status keseluruhan:** Fase 0, 1, dan 2 dari 9 selesai (repo GitHub, akun Neon & Vercel, kerangka UI dengan data tiruan, animasi GSAP, laporan PDF, sesi login aman di server, database Neon + Prisma: skema, migrasi awal berisi tabel, aturan check, fungsi `create_order`, seed menu, dan uji SQL lulus; migrasi sudah dijalankan ke Neon). Berikutnya Fase 3: login dan sesi memakai server sendiri | Terakhir diperbarui: 2026-12-18
 
 ---
 
@@ -244,7 +244,7 @@ Keamanan: koneksi database hanya dipakai di server lewat Prisma. `DATABASE_URL` 
 - [x] Keamanan: koneksi database hanya di server (`DATABASE_URL` dan `DIRECT_URL` rahasia), tanpa RLS
 - [x] Buat akun admin pertama (login memakai sesi server sendiri)
 - [x] Data awal (seed): beberapa menu contoh
-- [ ] Jalankan migrasi awal ke database Neon (setelah `.env` diisi, jalankan `npm run db:migrate`)
+- [x] Jalankan migrasi awal ke database Neon (6 menu seed ada, fungsi `create_order` ada, uji SQL lulus)
 
 ### Fase 3: Login
 - [ ] Layar Login memakai sesi server sendiri (cookie HttpOnly bertanda tangan)
@@ -306,4 +306,4 @@ Sebuah tugas baru boleh dicentang bila: berjalan tanpa galat di konsol, tampilan
 | 2026-12-16 | 1 | Keamanan sesi: login diverifikasi di server dengan cookie HttpOnly bertanda tangan, rute terlindungi diarahkan ke /login termasuk tautan langsung/tab baru, logout menghapus sesi, password tidak lagi di localStorage (hash scrypt di server), batas percobaan login, header keamanan |
 | 2026-12-18 | 2 | File migrasi tabel, RLS khusus `authenticated`, fungsi `create_order` atomik, seed 6 menu, uji SQL `create_order`, dan klien Supabase (menolak kunci secret/service_role) dibuat; uji SQL, tsc, lint, dan build lulus |
 | 2026-12-18 | 2 | Migrasi dijalankan di Supabase (5 tabel ada, anon ditolak, fungsi `create_order` ada), `.env` diisi Project URL + anon key (URL dirapikan dari `/rest/v1`), akun admin pertama dan akun Vercel dibuat; Fase 2 selesai |
-| 2026-12-18 | 2 | Database dipindah dari Supabase ke Neon memakai Prisma 7: skema `prisma/schema.prisma`, migrasi awal (tabel + check + `create_order` + seed), klien `@prisma/adapter-neon`, `.env.example` diisi `DATABASE_URL`/`DIRECT_URL`; RLS dan paket Supabase dihapus. Uji SQL `create_order` lulus di Postgres (PGlite), `prisma validate`, `generate`, `tsc`, lint, build lulus. Migrasi ke Neon belum dijalankan karena koneksi Neon belum diisi di `.env` |
+| 2026-12-18 | 2 | Database dipindah dari Supabase ke Neon memakai Prisma 7: skema `prisma/schema.prisma`, migrasi awal (tabel + check + `create_order` + seed), klien `@prisma/adapter-neon`, `.env.example` diisi `DATABASE_URL`/`DIRECT_URL`; RLS dan paket Supabase dihapus. Uji SQL `create_order` lulus di Postgres lokal (PGlite), `prisma validate`, `generate`, `tsc`, lint, build lulus. `.env` diisi koneksi Neon lalu `npm run db:migrate` dijalankan: migrasi selesai, 6 menu seed ada, fungsi `create_order` ada, uji SQL `create_order` lulus di Neon |
